@@ -1,0 +1,747 @@
+:root {
+  --chassis-light: #d6dadf;
+  --chassis-mid: #c3c8cf;
+  --chassis-dark: #9ea5af;
+  --bumper-slate: #6e819f;
+  --bumper-slate-dark: #4f607a;
+  --bumper-slate-light: #899bb8;
+  --bezel-black: #121417;
+  --key-dark: #464b53;
+  --key-dark-top: #5c626c;
+  --key-mid: #9aa0a8;
+  --key-mid-top: #b8bec6;
+  --key-white: #e5e8ec;
+  --key-white-top: #f7f9fb;
+  --power-amber: #e29818;
+  --preset-green: #1f6b47;
+  --font-ui: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+  --font-instrument: 'Liberation Sans Narrow', 'Arial Narrow', 'Roboto Condensed', 'Helvetica Neue', Arial, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+body {
+  margin: 0;
+  height: 100vh;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at 50% 35%, #eef1f5 0%, #cfd5dd 65%, #aeb6c2 100%);
+  font-family: var(--font-ui);
+  padding: 14px 24px;
+}
+
+/* Contenedor principal del equipo */
+.fsh4-unit {
+  position: relative;
+  flex-shrink: 0;
+  transform-origin: center center;
+  transition: transform 0.25s ease;   /* se aparta al abrir los paneles laterales */
+  width: 560px;
+  background: linear-gradient(145deg, #e0e4e9 0%, #cfd4dc 45%, #bcc2cc 100%);
+  border-radius: 36px 36px 42px 42px;
+  padding: 12px 20px 26px 20px;
+  box-shadow:
+    0 34px 65px rgba(15, 23, 36, 0.42),
+    0 12px 24px rgba(15, 23, 36, 0.25),
+    inset 0 2px 3px rgba(255, 255, 255, 0.85),
+    inset 0 -4px 8px rgba(70, 78, 90, 0.35);
+  border: 1px solid #aeb5bf;
+}
+
+/* Textura micro-granulada de polímero industrial */
+.fsh4-unit::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0.22;
+  background-image: radial-gradient(rgba(0, 0, 0, 0.18) 0.5px, transparent 0.5px);
+  background-size: 3px 3px;
+}
+
+/* Protectores elastoméricos superior e inferior (estilo R&S FSH) */
+.bumper-top {
+  position: absolute;
+  top: -3px;
+  left: 14px;
+  right: 14px;
+  height: 22px;
+  background: linear-gradient(180deg, #8698b5 0%, #687b99 55%, #51627d 100%);
+  border-radius: 34px 34px 12px 12px;
+  z-index: 0;
+  box-shadow:
+    0 -2px 6px rgba(0, 0, 0, 0.2),
+    inset 0 3px 4px rgba(255, 255, 255, 0.45),
+    inset 0 -3px 6px rgba(32, 42, 58, 0.55);
+  border: 1px solid #4d5d77;
+}
+
+/* Orejetas superiores de protección de conectores RF */
+.bumper-top::before,
+.bumper-top::after {
+  content: "";
+  position: absolute;
+  top: -4px;
+  width: 78px;
+  height: 9px;
+  background: linear-gradient(180deg, #8f9fb9 0%, #677996 100%);
+  border-radius: 14px 14px 4px 4px;
+  border: 1px solid #4e5e78;
+  box-shadow: inset 0 2px 2px rgba(255, 255, 255, 0.45);
+}
+.bumper-top::before { left: 26px; }
+.bumper-top::after { right: 26px; }
+
+.bumper-bottom {
+  position: relative;
+  margin: 10px -20px -26px -20px;
+  height: 16px;
+  background: linear-gradient(180deg, #7c8fab 0%, #637593 48%, #475771 100%);
+  border-radius: 5px 5px 20px 20px;
+  border-top: 2px solid #45546d;
+  box-shadow:
+    inset 0 2px 4px rgba(255, 255, 255, 0.35),
+    inset 0 -5px 9px rgba(24, 32, 45, 0.65);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 36px;
+}
+
+/* Orificios de sujeción inferiores del protector */
+.bumper-hole {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 40%, #2b3444 0%, #161b24 85%);
+  box-shadow: 0 1px 1px rgba(255, 255, 255, 0.35), inset 0 2px 4px rgba(0, 0, 0, 0.85);
+}
+
+/* Marco superior de pantalla */
+.display-housing {
+  position: relative;
+  z-index: 2;
+  background: linear-gradient(180deg, #d7dce2 0%, #c4cad2 100%);
+  border-radius: 18px 18px 12px 12px;
+  padding: 10px 12px 12px 12px;
+  box-shadow:
+    inset 0 2px 3px rgba(255, 255, 255, 0.8),
+    0 3px 6px rgba(0, 0, 0, 0.18);
+  border: 1px solid #aeb5bf;
+}
+
+/* Barra de identificación superior Rohde & Schwarz */
+.brand-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: linear-gradient(180deg, #5d646e 0%, #3d4249 100%);
+  border-radius: 6px 6px 0 0;
+  padding: 5px 10px;
+  color: #f0f3f7;
+  border-bottom: 1px solid #1b1e22;
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.25);
+}
+
+.rs-logo {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-weight: 700;
+  font-size: 11px;
+  letter-spacing: 0.6px;
+}
+
+.rs-diamond {
+  width: 15px;
+  height: 15px;
+  border: 1.5px solid #9ec5ff;
+  transform: rotate(45deg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #173a6e;
+  margin-left: 2px;
+}
+
+.rs-diamond span {
+  transform: rotate(-45deg);
+  font-size: 7px;
+  font-weight: 800;
+  color: #ffffff;
+  letter-spacing: -0.5px;
+}
+
+.model-title {
+  font-size: 9.5px;
+  font-weight: 600;
+  color: #dce2ea;
+  letter-spacing: 0.4px;
+}
+
+/* Bisel negro profundo exterior */
+.screen-bezel {
+  background: linear-gradient(180deg, #0d0f12 0%, #171a1f 100%);
+  padding: 6px 7px 7px 7px;
+  border-radius: 0 0 10px 10px;
+  box-shadow:
+    inset 0 3px 8px rgba(0, 0, 0, 0.96),
+    0 1px 1px rgba(255, 255, 255, 0.6);
+}
+
+/* Bisel interior oscuro hundido alrededor del panel LCD */
+.screen-inner-bezel {
+  position: relative;
+  padding: 3px;
+  background: linear-gradient(180deg, #050608 0%, #0b0d10 100%);
+  border-radius: 4px;
+  border-top: 1px solid #020304;
+  border-left: 1px solid #040507;
+  border-right: 1px solid #22262e;
+  border-bottom: 1px solid #2a2f38;
+  box-shadow:
+    inset 0 2px 5px rgba(0, 0, 0, 0.98),
+    inset 0 0 0 1px rgba(0, 0, 0, 0.85);
+}
+
+/* ================= TECLADO Y CONTROLES FÍSICOS ================= */
+.keypad-deck {
+  position: relative;
+  z-index: 2;
+  margin-top: 12px;
+  padding: 4px 6px 0 6px;
+}
+
+/* Estilo base de botón mecánico 3D */
+button.hw-btn {
+  position: relative;
+  border: none;
+  outline: none;
+  cursor: pointer;
+  font-family: var(--font-ui);
+  font-weight: 700;
+  transition: transform 0.06s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.06s ease;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+}
+
+/* Animación física de pulsación: hundimiento de 2.5px y reducción de sombra */
+button.hw-btn:active {
+  transform: translateY(2.5px);
+}
+
+/* Fila F1 - F6 */
+.f-keys-row {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 8px;
+  margin-bottom: 12px;
+  padding: 0 4px;
+}
+
+.btn-fkey {
+  height: 23px;
+  border-radius: 5px;
+  background: linear-gradient(180deg, #646a75 0%, #444952 65%, #343840 100%);
+  color: #f3f5f8;
+  font-size: 10px;
+  letter-spacing: 0.4px;
+  border-top: 1px solid #8c93a0;
+  box-shadow:
+    0 3px 0 #23262c,
+    0 4px 6px rgba(0, 0, 0, 0.35),
+    inset 0 1px 1px rgba(255, 255, 255, 0.3);
+}
+
+.btn-fkey:active {
+  box-shadow:
+    0 0.5px 0 #23262c,
+    0 1px 2px rgba(0, 0, 0, 0.4),
+    inset 0 1px 2px rgba(0, 0, 0, 0.45);
+}
+
+/* Fila de teclas de función principales (BW, SWEEP, TRACE, LINES, MKR, MEAS, MARKER, MODE) */
+.func-keys-row {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 7px;
+  margin-bottom: 14px;
+  padding: 0 2px;
+}
+
+.btn-oval-mid {
+  height: 24px;
+  border-radius: 12px;
+  background: linear-gradient(180deg, #c1c6ce 0%, #9fa5af 65%, #888f9a 100%);
+  color: #181c22;
+  font-size: 8.5px;
+  letter-spacing: 0.2px;
+  border-top: 1px solid #e6eaf0;
+  box-shadow:
+    0 3px 0 #5b616b,
+    0 5px 7px rgba(0, 0, 0, 0.28),
+    inset 0 1px 1px rgba(255, 255, 255, 0.65);
+}
+
+.btn-oval-mid:active {
+  box-shadow:
+    0 0.5px 0 #5b616b,
+    0 1px 3px rgba(0, 0, 0, 0.35),
+    inset 0 1px 3px rgba(0, 0, 0, 0.35);
+}
+
+/* Cuerpo inferior dividido en 3 columnas: Izquierda (RF), Centro (Numérico), Derecha (Rueda + Cursores) */
+.lower-deck-grid {
+  display: grid;
+  grid-template-columns: 62px 1fr 122px;
+  gap: 10px;
+  align-items: start;
+}
+
+/* Columna izquierda: FREQ, SPAN, AMPT, USER, POWER */
+.left-col-keys {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 13px;
+  padding-top: 4px;
+}
+
+.btn-oval-light {
+  width: 56px;
+  height: 25px;
+  border-radius: 13px;
+  background: linear-gradient(180deg, #f8fafc 0%, #e1e5eb 68%, #cbd1da 100%);
+  color: #1a1e24;
+  font-size: 9px;
+  border-top: 1px solid #ffffff;
+  box-shadow:
+    0 3px 0 #7b828e,
+    0 5px 8px rgba(0, 0, 0, 0.25),
+    inset 0 1px 1px rgba(255, 255, 255, 0.9);
+}
+
+.btn-oval-light:active {
+  box-shadow:
+    0 0.5px 0 #7b828e,
+    0 1px 3px rgba(0, 0, 0, 0.35),
+    inset 0 1px 3px rgba(0, 0, 0, 0.25);
+}
+
+/* Botón de encendido circular ámbar con símbolo Standby */
+.btn-power {
+  margin-top: 4px;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #ffca57 0%, #e59717 65%, #b87106 100%);
+  border: 2px solid #965d07;
+  box-shadow:
+    0 3px 0 #6e4303,
+    0 5px 9px rgba(0, 0, 0, 0.35),
+    inset 0 1px 2px rgba(255, 255, 255, 0.75);
+  color: #2c1b02;
+}
+
+.btn-power.standby {
+  background: radial-gradient(circle at 35% 30%, #d4983a 0%, #a56e17 65%, #754908 100%);
+  color: #1f1402;
+}
+
+.btn-power:active {
+  box-shadow:
+    0 0.5px 0 #6e4303,
+    0 1px 3px rgba(0, 0, 0, 0.4),
+    inset 0 2px 3px rgba(0, 0, 0, 0.4);
+}
+
+/* Bloque central: Teclado numérico + unidades + BACK/CANCEL/ENTER */
+.center-numpad-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.numpad-matrix {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 7px 8px;
+}
+
+.key-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.sub-legend {
+  font-size: 7.5px;
+  font-weight: 700;
+  color: #2f353e;
+  height: 11px;
+  line-height: 11px;
+  letter-spacing: 0.3px;
+}
+
+.btn-num {
+  width: 100%;
+  height: 27px;
+  border-radius: 5px;
+  background: linear-gradient(180deg, #fafbfd 0%, #e4e8ee 70%, #cfd5de 100%);
+  color: #11151c;
+  font-size: 13px;
+  border-top: 1px solid #ffffff;
+  box-shadow:
+    0 3px 0 #7b828e,
+    0 4px 6px rgba(0, 0, 0, 0.24),
+    inset 0 1px 1px rgba(255, 255, 255, 0.9);
+}
+
+.btn-num:active {
+  box-shadow:
+    0 0.5px 0 #7b828e,
+    0 1px 2px rgba(0, 0, 0, 0.35),
+    inset 0 1px 3px rgba(0, 0, 0, 0.25);
+}
+
+.btn-unit {
+  width: 100%;
+  height: 27px;
+  border-radius: 5px;
+  background: linear-gradient(180deg, #c2c7cf 0%, #a2a8b2 70%, #8b929d 100%);
+  color: #14181f;
+  font-size: 8.5px;
+  line-height: 1.05;
+  border-top: 1px solid #e4e8ef;
+  box-shadow:
+    0 3px 0 #5b616b,
+    0 4px 6px rgba(0, 0, 0, 0.26),
+    inset 0 1px 1px rgba(255, 255, 255, 0.6);
+}
+
+.btn-unit:active {
+  box-shadow:
+    0 0.5px 0 #5b616b,
+    0 1px 2px rgba(0, 0, 0, 0.35),
+    inset 0 1px 3px rgba(0, 0, 0, 0.35);
+}
+
+/* Fila inferior central: BACK, CANCEL, ENTER */
+.action-keys-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1.35fr;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.btn-action-grey {
+  height: 27px;
+  border-radius: 5px;
+  background: linear-gradient(180deg, #c2c7cf 0%, #a2a8b2 70%, #8b929d 100%);
+  color: #14181f;
+  font-size: 8.5px;
+  border-top: 1px solid #e4e8ef;
+  box-shadow:
+    0 3px 0 #5b616b,
+    0 4px 6px rgba(0, 0, 0, 0.26),
+    inset 0 1px 1px rgba(255, 255, 255, 0.6);
+}
+
+.btn-action-grey:active {
+  box-shadow:
+    0 0.5px 0 #5b616b,
+    0 1px 2px rgba(0, 0, 0, 0.35),
+    inset 0 1px 3px rgba(0, 0, 0, 0.35);
+}
+
+.btn-enter {
+  height: 27px;
+  border-radius: 5px;
+  background: linear-gradient(180deg, #636974 0%, #454a53 68%, #343840 100%);
+  color: #ffffff;
+  font-size: 9px;
+  letter-spacing: 0.4px;
+  border-top: 1px solid #8e96a4;
+  box-shadow:
+    0 3px 0 #23262c,
+    0 4px 6px rgba(0, 0, 0, 0.32),
+    inset 0 1px 1px rgba(255, 255, 255, 0.3);
+}
+
+.btn-enter:active {
+  box-shadow:
+    0 0.5px 0 #23262c,
+    0 1px 2px rgba(0, 0, 0, 0.4),
+    inset 0 1px 3px rgba(0, 0, 0, 0.45);
+}
+
+/* Columna derecha: Rueda giratoria, teclas laterales (SAVE/RECALL, SETUP, PRINT) y cruceta + PRESET */
+.right-col-controls {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+}
+
+.wheel-and-side-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  margin-top: 2px;
+}
+
+/* Rueda giratoria física con muescas táctiles */
+.rotary-well {
+  position: relative;
+  width: 84px;
+  height: 84px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #79808a 0%, #a5acb6 78%, #d8dde4 100%);
+  padding: 4px;
+  box-shadow:
+    inset 0 3px 6px rgba(0, 0, 0, 0.55),
+    0 1px 2px rgba(255, 255, 255, 0.85);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.rotary-knob {
+  position: relative;
+  width: 74px;
+  height: 74px;
+  border-radius: 50%;
+  background: conic-gradient(
+    from 140deg,
+    #eceff3 0deg,
+    #cfd4dc 75deg,
+    #aeb5c0 165deg,
+    #dce1e7 250deg,
+    #f5f7fa 320deg,
+    #eceff3 360deg
+  );
+  border: 1px solid #8f96a2;
+  box-shadow:
+    0 4px 8px rgba(0, 0, 0, 0.4),
+    inset 0 2px 3px rgba(255, 255, 255, 0.9),
+    inset 0 -3px 5px rgba(80, 88, 100, 0.45);
+  cursor: grab;
+  touch-action: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.08s ease-out;
+}
+
+.rotary-knob:active,
+.rotary-knob.dragging {
+  cursor: grabbing;
+}
+
+.rotary-knob.dragging {
+  transition: none;
+}
+
+/* Hoyuelo interior cóncavo de la rueda */
+.rotary-center-cap {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 65% 65%, #f4f6f9 0%, #cfd5de 60%, #aeb6c2 100%);
+  border: 1px solid #9aa2ae;
+  box-shadow:
+    inset 0 2px 4px rgba(70, 78, 90, 0.45),
+    0 1px 1px rgba(255, 255, 255, 0.8);
+  pointer-events: auto;
+  cursor: default;
+}
+
+/* Puntos/protuberancias de agarre alrededor de la rueda */
+.rotary-dimple {
+  position: absolute;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #ffffff 0%, #b4bcc8 70%, #868e9a 100%);
+  box-shadow: 0 1px 1px rgba(0, 0, 0, 0.35);
+  pointer-events: none;
+}
+
+/* Teclas laterales derechas: SAVE/RECALL, SETUP, SCREENSHOT */
+.side-utility-keys {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  align-items: center;
+}
+
+.side-key-group {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.side-key-label {
+  font-size: 6px;
+  font-weight: 800;
+  color: #2c313a;
+  margin-bottom: 1px;
+  letter-spacing: 0.1px;
+  white-space: nowrap;
+}
+
+.btn-side-pill {
+  width: 28px;
+  height: 15px;
+  border-radius: 8px;
+  background: linear-gradient(180deg, #f8fafc 0%, #dfe3ea 70%, #c6ccd6 100%);
+  border-top: 1px solid #ffffff;
+  box-shadow:
+    0 2.5px 0 #7b828e,
+    0 3px 5px rgba(0, 0, 0, 0.25);
+  color: #1f242c;
+  font-size: 8px;
+}
+
+.btn-side-pill:active {
+  box-shadow:
+    0 0.5px 0 #7b828e,
+    0 1px 2px rgba(0, 0, 0, 0.35);
+}
+
+/* Bloque inferior derecho: Cruceta direccional + botón verde PRESET */
+.dpad-and-preset {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  margin-top: 12px;
+  padding-left: 2px;
+}
+
+.dpad-cluster {
+  position: relative;
+  width: 76px;
+  height: 62px;
+  display: grid;
+  grid-template-columns: 22px 26px 22px;
+  grid-template-rows: 28px 28px;
+  gap: 4px 3px;
+  align-items: center;
+  justify-items: center;
+}
+
+.btn-arrow {
+  background: linear-gradient(180deg, #f9fbfd 0%, #e1e5ec 70%, #cad0da 100%);
+  border-top: 1px solid #ffffff;
+  box-shadow:
+    0 3px 0 #7b828e,
+    0 4px 6px rgba(0, 0, 0, 0.24),
+    inset 0 1px 1px rgba(255, 255, 255, 0.9);
+  color: #1e232b;
+}
+
+.btn-arrow:active {
+  box-shadow:
+    0 0.5px 0 #7b828e,
+    0 1px 2px rgba(0, 0, 0, 0.35);
+}
+
+.btn-arrow-left {
+  grid-column: 1;
+  grid-row: 1 / span 2;
+  width: 21px;
+  height: 48px;
+  border-radius: 14px 4px 4px 14px;
+}
+
+.btn-arrow-up {
+  grid-column: 2;
+  grid-row: 1;
+  width: 26px;
+  height: 26px;
+  border-radius: 8px 8px 4px 4px;
+}
+
+.btn-arrow-down {
+  grid-column: 2;
+  grid-row: 2;
+  width: 26px;
+  height: 26px;
+  border-radius: 4px 4px 8px 8px;
+}
+
+.btn-arrow-right {
+  grid-column: 3;
+  grid-row: 1 / span 2;
+  width: 21px;
+  height: 48px;
+  border-radius: 4px 14px 14px 4px;
+}
+
+/* Botón PRESET verde oscuro */
+.preset-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-right: 2px;
+}
+
+.preset-label {
+  font-size: 7px;
+  font-weight: 800;
+  color: #2c313a;
+  margin-bottom: 3px;
+  letter-spacing: 0.3px;
+}
+
+.btn-preset {
+  width: 27px;
+  height: 27px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #37996b 0%, #1d6644 65%, #11422b 100%);
+  border: 1.5px solid #0e3824;
+  box-shadow:
+    0 3px 0 #0a291a,
+    0 4px 7px rgba(0, 0, 0, 0.35),
+    inset 0 1px 2px rgba(255, 255, 255, 0.45);
+}
+
+.btn-preset:active {
+  box-shadow:
+    0 0.5px 0 #0a291a,
+    0 1px 2px rgba(0, 0, 0, 0.4),
+    inset 0 2px 3px rgba(0, 0, 0, 0.5);
+}
+
+svg.icon-svg {
+  width: 12px;
+  height: 12px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Foco visible al manejar el panel con el teclado (Tab) */
+button.hw-btn:focus-visible,
+.rotary-knob:focus-visible {
+  outline: 2px solid #38bdf8;
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fsh4-unit { transition: none; }
+}

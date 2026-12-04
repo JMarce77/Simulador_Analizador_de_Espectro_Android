@@ -1,0 +1,402 @@
+/* Pantalla LCD TFT activa (alto escalado con el ancho del equipo: 274px x 560/470) */
+.lcd-screen {
+  position: relative;
+  width: 100%;
+  height: 326px;
+  background: #020814;
+  border: 1px solid #1e242d;
+  border-radius: 2px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  font-family: var(--font-instrument);
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: geometricPrecision;
+  box-shadow:
+    inset 0 0 10px rgba(0, 0, 0, 0.9),
+    inset 0 1px 2px rgba(0, 0, 0, 0.95);
+}
+
+.lcd-screen.powered-off {
+  background: #020306;
+}
+
+.lcd-screen.powered-off > *:not(.lcd-protective-glass) {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* Pantalla de arranque: tapa toda la LCD mientras dura el arranque */
+.lcd-boot {
+  display: none;
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  background: radial-gradient(circle at 50% 40%, #0b2350 0%, #040e20 70%, #020814 100%);
+  color: #e2e8f0;
+}
+
+.lcd-screen.booting .lcd-boot {
+  display: flex;
+}
+
+.boot-logo {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.8px;
+  color: #f8fafc;
+}
+
+.boot-diamond {
+  width: 20px;
+  height: 20px;
+  border: 1.8px solid #9ec5ff;
+  background: #173a6e;
+  transform: rotate(45deg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.boot-diamond span {
+  transform: rotate(-45deg);
+  font-size: 8px;
+  font-weight: 800;
+  color: #ffffff;
+}
+
+.boot-model {
+  margin-top: 10px;
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  color: #48c9f8;
+}
+
+.boot-sub {
+  font-size: 10px;
+  color: #94a3b8;
+  letter-spacing: 0.3px;
+}
+
+.boot-bar {
+  margin-top: 18px;
+  width: 55%;
+  height: 6px;
+  border: 1px solid #2b6cb0;
+  border-radius: 3px;
+  background: #020814;
+  overflow: hidden;
+}
+
+.boot-bar-fill {
+  width: 0;
+  height: 100%;
+  background: linear-gradient(90deg, #1d4ed8 0%, #48c9f8 100%);
+}
+
+.boot-status {
+  font-size: 9px;
+  color: #cbd5e1;
+  letter-spacing: 0.3px;
+  min-height: 11px;
+}
+
+/* Cristal protector antirreflejos sobre el panel TFT */
+.lcd-protective-glass {
+  position: absolute;
+  inset: 0;
+  z-index: 12;
+  pointer-events: none;
+  border-radius: inherit;
+  background:
+    linear-gradient(
+      118deg,
+      rgba(255, 255, 255, 0.065) 0%,
+      rgba(255, 255, 255, 0.025) 26%,
+      rgba(255, 255, 255, 0.006) 44%,
+      rgba(255, 255, 255, 0.0) 48%,
+      rgba(190, 220, 255, 0.015) 78%,
+      rgba(255, 255, 255, 0.03) 100%
+    );
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    inset 0 -1px 1px rgba(0, 0, 0, 0.65),
+    inset 1px 0 1px rgba(255, 255, 255, 0.06),
+    inset -1px 0 1px rgba(255, 255, 255, 0.06);
+}
+
+/* Barra superior de estado del firmware R&S */
+.lcd-topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #040e20;
+  color: #48c9f8;
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.25px;
+  padding: 2px 6px;
+  border-bottom: 1px solid #162e52;
+}
+
+.lcd-topbar .std-name {
+  color: #f8fafc;
+  font-weight: 500;
+  margin-left: 10px;
+}
+
+.lcd-topbar .sys-info {
+  color: #e2e8f0;
+  font-weight: 400;
+  font-size: 9.5px;
+  letter-spacing: 0.3px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.battery-icon {
+  display: inline-block;
+  width: 15px;
+  height: 8px;
+  border: 1px solid #cbd5e1;
+  padding: 1px;
+  position: relative;
+}
+
+.battery-icon::after {
+  content: "";
+  position: absolute;
+  right: -3px;
+  top: 1px;
+  width: 2px;
+  height: 4px;
+  background: #cbd5e1;
+}
+
+.battery-fill {
+  width: 85%;
+  height: 100%;
+  background: #e2e8f0;
+}
+
+/* Cabecera blanca de parámetros RF */
+.lcd-hw-header {
+  display: grid;
+  grid-template-columns: 22px 0.92fr 0.85fr 1.75fr;
+  column-gap: 4px;
+  background: #f4f6f9;
+  color: #0b1220;
+  font-size: 9px;
+  font-weight: 500;
+  letter-spacing: 0.1px;
+  padding: 2px 5px;
+  line-height: 1.24;
+  border-bottom: 1px solid #475569;
+}
+
+.lcd-hw-header > div > div {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hw-logo-box {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.hw-logo-diamond {
+  width: 13px;
+  height: 13px;
+  border: 1.4px solid #16347a;
+  transform: rotate(45deg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 6px;
+  color: #16347a;
+  font-weight: 700;
+}
+
+.hw-logo-diamond span {
+  transform: rotate(-45deg);
+}
+
+.red-dot {
+  display: inline-block;
+  width: 4.5px;
+  height: 4.5px;
+  border-radius: 50%;
+  background: #dc2626;
+  margin-right: 2.5px;
+  vertical-align: middle;
+}
+
+/* Franja azul de lectura de potencia de canal */
+.lcd-power-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: linear-gradient(180deg, #0b3888 0%, #07255e 100%);
+  padding: 3px 8px;
+  color: #ffffff;
+  border-bottom: 1px solid #2b6cb0;
+}
+
+.power-readout-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.power-label {
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.2px;
+}
+
+.power-pill {
+  background: #ffffff;
+  color: #071020;
+  font-size: 13.5px;
+  font-weight: 600;
+  letter-spacing: 0.3px;
+  padding: 0.5px 13px;
+  border-radius: 9px;
+  box-shadow: inset 0 1px 1.5px rgba(0, 0, 0, 0.25);
+}
+
+.power-unit {
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.ch-bw-info {
+  font-size: 9.5px;
+  color: #e0f2fe;
+  font-weight: 400;
+  letter-spacing: 0.2px;
+}
+
+/* Área de rejilla y traza de espectro */
+.lcd-grid-container {
+  position: relative;
+  flex: 1;
+  background: #010610;
+  overflow: hidden;
+}
+
+canvas#spectrumCanvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* Campo de entrada activo rojo Ch BW */
+.lcd-input-overlay {
+  position: absolute;
+  bottom: 4px;
+  right: 6px;
+  z-index: 8;
+  display: flex;
+  align-items: center;
+  background: #c8102e;
+  border: 1px solid #f43f5e;
+  border-radius: 3px;
+  padding: 1px 3px 1px 8px;
+  gap: 10px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.8);
+}
+
+.lcd-input-overlay span {
+  color: #ffffff;
+  font-size: 9.5px;
+  font-weight: 500;
+  letter-spacing: 0.2px;
+}
+
+.lcd-input-value {
+  background: #ffffff;
+  color: #09111e;
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.2px;
+  padding: 0 12px;
+  border-radius: 7px;
+}
+
+/* Línea inferior de frecuencia Center / Span */
+.lcd-freq-footer {
+  display: flex;
+  justify-content: space-between;
+  background: #010610;
+  color: #f1f5f9;
+  font-size: 9.5px;
+  font-weight: 500;
+  letter-spacing: 0.25px;
+  padding: 2px 8px;
+  border-top: 1px solid #162234;
+}
+
+/* Punto rojo de Freq Offset activo junto a la frecuencia del pie */
+.lcd-freq-footer span.con-offset::before {
+  content: "";
+  display: inline-block;
+  width: 4.5px;
+  height: 4.5px;
+  border-radius: 50%;
+  background: #dc2626;
+  margin-right: 3px;
+  vertical-align: middle;
+}
+
+/* Etiquetas de softkeys en pantalla */
+.lcd-softkey-bar {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 2px;
+  background: #070a10;
+  padding: 2px;
+}
+
+.softkey-tab {
+  background: linear-gradient(180deg, #4b525e 0%, #262a31 100%);
+  color: #f1f5f9;
+  font-size: 8.5px;
+  font-weight: 500;
+  letter-spacing: 0.15px;
+  text-align: center;
+  line-height: 1.08;
+  padding: 2px 1px;
+  border-radius: 2px;
+  border: 1px solid #646b78;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 22px;
+}
+
+.softkey-tab.active-red {
+  background: linear-gradient(180deg, #dc143c 0%, #990f2b 100%);
+  border-color: #fb7185;
+  color: #ffffff;
+}
+
+/* Barra de resultado de las medidas: SEM FAIL en rojo */
+.ch-bw-info.alerta {
+  color: #fca5a5;
+  font-weight: 700;
+}

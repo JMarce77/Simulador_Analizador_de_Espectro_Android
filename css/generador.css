@@ -1,0 +1,1150 @@
+/* Panel del generador de escenarios RF: cajon lateral que se superpone a la derecha
+   sin cambiar el tamaño ni la posicion del analizador. generador.js le da la misma
+   altura y posicion vertical que la carcasa; el contenido se reparte en pestañas. */
+.gen-panel {
+  position: fixed;
+  top: 0;
+  right: 0;
+  height: 100vh;
+  box-sizing: border-box;
+  width: 390px;
+  z-index: 50;
+  transform: translateX(100%);
+  transition: transform 0.25s ease;
+  font-family: "Segoe UI", Roboto, Arial, sans-serif;
+  font-size: 12px;
+  color: #dde3ea;
+}
+
+.gen-panel.abierto {
+  transform: translateX(0);
+}
+
+.gen-tab {
+  position: absolute;
+  z-index: 2;
+  left: -28px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 34px;
+  padding: 26px 0 26px 4px;
+  box-sizing: border-box;
+  writing-mode: vertical-rl;
+  text-orientation: mixed;
+  letter-spacing: 1.5px;
+  font-family: Bahnschrift, 'DIN Alternate', 'Arial Narrow', sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  color: #1f2933;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.6);
+  /* Asa de aluminio con un remache arriba y otro abajo; su borde derecho entra bajo el marco */
+  background:
+    radial-gradient(circle at 15px 11px, #f6f8fa 0 1.5px, #7d868f 2.5px 3.5px, transparent 4px),
+    radial-gradient(circle at 15px calc(100% - 11px), #f6f8fa 0 1.5px, #7d868f 2.5px 3.5px, transparent 4px),
+    linear-gradient(90deg, #8b949e, #e3e8ee 35%, #c3cad2 65%, #9aa3ad);
+  border: 1px solid #6b747e;
+  border-right: none;
+  border-radius: 10px 0 0 10px;
+  box-shadow: -4px 3px 8px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.7), inset 1px 0 0 rgba(255, 255, 255, 0.4);
+  cursor: pointer;
+}
+
+.gen-tab:hover {
+  background:
+    radial-gradient(circle at 15px 11px, #f6f8fa 0 1.5px, #7d868f 2.5px 3.5px, transparent 4px),
+    radial-gradient(circle at 15px calc(100% - 11px), #f6f8fa 0 1.5px, #7d868f 2.5px 3.5px, transparent 4px),
+    linear-gradient(90deg, #96a0aa, #f1f4f7 35%, #d0d6dc 65%, #a5aeb7);
+}
+
+/* Tornillos Phillips en las cuatro esquinas del frontal */
+.gen-tornillo {
+  position: absolute;
+  z-index: 1;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #f7f9fb, #b7bfc7 45%, #6b747d 80%);
+  box-shadow: inset 0 -1px 1px rgba(0, 0, 0, 0.45), 0 0 0 1.5px #15191d, 0 1px 1px rgba(255, 255, 255, 0.15);
+  pointer-events: none;
+}
+
+.gen-tornillo::before,
+.gen-tornillo::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 6px;
+  height: 1.4px;
+  margin: -0.7px 0 0 -3px;
+  background: #3c434b;
+  box-shadow: 0 0.5px 0 rgba(255, 255, 255, 0.5);
+  transform: rotate(20deg);
+}
+
+.gen-tornillo::after {
+  transform: rotate(110deg);
+}
+
+.gen-tornillo.si { top: 10px; left: 10px; }
+.gen-tornillo.sd { top: 10px; right: 4px; }
+.gen-tornillo.ii { bottom: 10px; left: 10px; }
+.gen-tornillo.id { bottom: 10px; right: 4px; }
+
+.gen-body {
+  height: 100%;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  /* clip: el frontal (placa SG-8, display, esquema) no se puede desplazar nunca, ni al
+     arrastrar seleccionando texto ni al enfocar un control */
+  overflow: hidden;
+  overflow: clip;
+  padding: 12px 18px 10px 20px;
+  /* Frontal de grafito anodizado dentro de un marco de aluminio */
+  background:
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.015) 0 1px, transparent 1px 3px),
+    linear-gradient(180deg, #343a42, #24292f 60%, #1d2126);
+  border: 6px solid #b9c1ca;
+  border-image: linear-gradient(180deg, #e6eaee, #9aa3ad 50%, #c9d0d7) 1;
+  border-right: none;
+  box-shadow:
+    -8px 0 22px rgba(0, 0, 0, 0.4),
+    inset 0 0 0 1px #11151a,
+    inset 2px 2px 0 rgba(255, 255, 255, 0.07),
+    inset -2px -2px 0 rgba(0, 0, 0, 0.35),
+    inset 0 0 18px rgba(0, 0, 0, 0.35);
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+/* Pestañas: Escenario / Señales / Cable */
+.gen-pestanas {
+  display: flex;
+  gap: 6px;
+  padding-bottom: 8px;
+}
+
+/* Teclas de funcion bajo el display, con LED de seleccion */
+.gen-pestana {
+  position: relative;
+  flex: 1;
+  padding: 9px 4px 6px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  color: #2a3038;
+  background: linear-gradient(180deg, #f2f4f6, #c9ced4);
+  border: 1px solid #7d858e;
+  border-radius: 4px;
+  box-shadow: 0 2px 0 #5a626b, 0 3px 4px rgba(0, 0, 0, 0.45);
+  cursor: pointer;
+}
+
+.gen-pestana::before {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 50%;
+  width: 14px;
+  height: 3px;
+  margin-left: -7px;
+  border-radius: 2px;
+  background: #4a5058;
+}
+
+.gen-pestana:hover {
+  background: linear-gradient(180deg, #ffffff, #d6dbe0);
+}
+
+.gen-pestana:active {
+  transform: translateY(2px);
+  box-shadow: 0 0 0 #5a626b, 0 1px 2px rgba(0, 0, 0, 0.45);
+}
+
+.gen-pestana.activa {
+  transform: translateY(1px);
+  background: linear-gradient(180deg, #d9dde2, #c3c9cf);
+  box-shadow: 0 1px 0 #5a626b, inset 0 2px 3px rgba(0, 0, 0, 0.3);
+}
+
+.gen-pestana.activa::before {
+  background: #b9ffd9;
+  box-shadow: 0 0 3px #fff, 0 0 7px #3dff9a, 0 0 12px #3dff9a;
+}
+
+/* Hendiduras del chasis que separan las zonas del frontal */
+.gen-titulo,
+.gen-pestanas {
+  border-bottom: 1px solid #101317;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.07);
+}
+
+/* Solo se ve la pagina activa; si no cupiera, solo ella se desplaza */
+.gen-pagina {
+  display: none;
+  flex: 1;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  /* Hueco fijo para la barra: el texto no se recoloca al aparecer o desaparecer */
+  scrollbar-gutter: stable;
+  /* Al llegar al final, la rueda o el arrastre no pasan al resto del panel */
+  overscroll-behavior: contain;
+  overflow-anchor: none;
+  overflow-wrap: anywhere;
+}
+
+.gen-pagina.activa {
+  display: block;
+}
+
+.gen-titulo {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 0 7px;
+}
+
+/* Placa del modelo serigrafiada en el frontal */
+/* Serigrafia: tipografia tecnica condensada con un leve brillo de tinta sobre metal */
+.gen-placa,
+.gen-frontal,
+.gen-esquema,
+.gen-lectura-etq {
+  font-family: Bahnschrift, 'DIN Alternate', 'Arial Narrow', 'Roboto Condensed', sans-serif;
+  text-shadow: 0 0 1px rgba(255, 255, 255, 0.35), 0 1px 0 rgba(0, 0, 0, 0.6);
+}
+
+.gen-placa {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  min-width: 0;
+  white-space: nowrap;
+  color: #c7ced6;
+  font-size: 10px;
+  letter-spacing: 0.6px;
+}
+
+.gen-modelo {
+  padding: 1px 6px;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.6);
+  font-size: 13px;
+  letter-spacing: 1.5px;
+  color: #1d2126;
+  background: linear-gradient(180deg, #eef1f4, #b8c0c8);
+  border-radius: 2px;
+}
+
+.gen-modelo-txt {
+  font-weight: 700;
+}
+
+.gen-modelo-rango {
+  font-size: 9px;
+  color: #8a939d;
+  letter-spacing: 0.3px;
+}
+
+/* Display VFD del generador: marco biselado hundido, cristal con reflejo y matriz de puntos */
+.gen-display {
+  position: relative;
+  display: grid;
+  gap: 2px;
+  padding: 8px 11px 7px;
+  font-family: Consolas, 'Cascadia Mono', 'Courier New', monospace;
+  font-variant-numeric: tabular-nums;
+  color: #6ff7d8;
+  text-shadow: 0 0 6px rgba(111, 247, 216, 0.6);
+  background:
+    radial-gradient(circle, rgba(111, 247, 216, 0.05) 0.6px, transparent 0.9px) 0 0 / 3px 3px,
+    repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.32) 0 1px, transparent 1px 3px),
+    radial-gradient(ellipse at 50% 0%, #0e2d29, #051110 70%);
+  border: 3px solid #0b0d10;
+  border-radius: 5px;
+  box-shadow:
+    inset 0 3px 10px rgba(0, 0, 0, 0.95),
+    0 0 0 2px #3a4047,
+    0 0 0 3px #15181c,
+    0 2px 0 3px rgba(255, 255, 255, 0.07);
+  overflow: hidden;
+}
+
+/* Reflejo diagonal del cristal protector */
+.gen-display::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(125deg, rgba(255, 255, 255, 0.13) 0%, rgba(255, 255, 255, 0.04) 28%, transparent 29%);
+  pointer-events: none;
+}
+
+.gen-lectura {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+
+.gen-lectura-etq {
+  min-width: 44px;
+  font-size: 10px;
+  letter-spacing: 1.5px;
+  color: #8fe9d5;
+  opacity: 0.8;
+}
+
+.gen-lectura-val {
+  font-variant-numeric: tabular-nums;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+.gen-lectura-pie {
+  overflow: hidden;
+  font-size: 10px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  opacity: 0.75;
+}
+
+/* Pie del frontal: LED RF ON y conector N de salida */
+.gen-frontal {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: 8px;
+  border-top: 1px solid #101317;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  color: #aab3bc;
+}
+
+.gen-tecla-rf,
+.gen-conector {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+/* Tecla RF ON/OFF: tecla gris de goma con su LED; hundida mientras la salida esta activa */
+.gen-tecla-rf {
+  padding: 6px 10px 5px 8px;
+  font: inherit;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  color: #2a3038;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.5);
+  background: linear-gradient(180deg, #f2f4f6, #c4cad0);
+  border: 1px solid #6f7780;
+  border-radius: 4px;
+  box-shadow: 0 2px 0 #4d555d, 0 3px 4px rgba(0, 0, 0, 0.5);
+  cursor: pointer;
+}
+
+.gen-tecla-rf:hover {
+  background: linear-gradient(180deg, #ffffff, #d2d7dc);
+}
+
+.gen-tecla-rf[aria-pressed="true"] {
+  transform: translateY(1px);
+  box-shadow: 0 1px 0 #4d555d, inset 0 2px 3px rgba(0, 0, 0, 0.25);
+}
+
+.gen-tecla-rf:active {
+  transform: translateY(2px);
+  box-shadow: 0 0 0 #4d555d, inset 0 2px 3px rgba(0, 0, 0, 0.35);
+}
+
+/* Con RF OFF el display sigue encendido pero las cifras bajan de brillo */
+.gen-panel.rf-off .gen-lectura-val {
+  opacity: 0.45;
+  text-shadow: none;
+}
+
+.gen-panel.rf-off .gen-lectura-pie {
+  color: #ffb84d;
+  text-shadow: 0 0 6px rgba(255, 170, 40, 0.6);
+  opacity: 1;
+}
+
+/* LED de RF ON: difusor translucido; apagado, ambar oscuro; encendido, nucleo brillante y halo */
+.gen-led {
+  position: relative;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 55%, #5a3d10, #2e1f07 70%);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.8), 0 0 0 2px #0f1114, 0 1px 0 2px rgba(255, 255, 255, 0.08);
+}
+
+.gen-led::after {
+  content: '';
+  position: absolute;
+  left: 2px;
+  top: 1.5px;
+  width: 4px;
+  height: 3px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.35);
+}
+
+.gen-panel.rf-on .gen-led {
+  background: radial-gradient(circle at 50% 55%, #fffbe6 0 1.5px, #ffd35c 2.5px, #ffa200 60%, #c46a00);
+  box-shadow:
+    0 0 4px 1px rgba(255, 190, 40, 0.9),
+    0 0 12px 3px rgba(255, 160, 0, 0.45),
+    0 0 0 2px #0f1114;
+}
+
+/* Conector N hembra: brida hexagonal, rosca exterior estriada, teflon blanco y pin dorado */
+.gen-conector-n {
+  position: relative;
+  width: 30px;
+  height: 30px;
+}
+
+.gen-conector-n::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(160deg, #e6eaee, #8f98a1 60%, #5f6870);
+  clip-path: polygon(25% 3%, 75% 3%, 100% 50%, 75% 97%, 25% 97%, 0 50%);
+}
+
+.gen-conector-n::after {
+  content: '';
+  position: absolute;
+  inset: 4px;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, #fff3b0 0 0.8px, #e0b23a 1.6px, #8a6410 2.2px, #050608 2.8px 3.6px,
+      #f4f1e8 4px, #d9d4c6 6px, #8c877a 6.6px, #0b0c0e 7.2px 8px, transparent 8.3px),
+    repeating-conic-gradient(#d8dde2 0 6deg, #7f8891 6deg 12deg);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.5), 0 2px 3px rgba(0, 0, 0, 0.7);
+}
+
+/* Esquema de conexion: generador -> cable -> FSH4 */
+.gen-esquema {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 4px;
+  padding: 8px 6px 6px;
+  border-top: 1px solid #101317;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  color: #aab3bc;
+  font-size: 10px;
+  letter-spacing: 0.5px;
+}
+
+.gen-bloque {
+  display: grid;
+  justify-items: center;
+  min-width: 52px;
+  padding: 3px 6px;
+  border: 1px solid #6b747e;
+  border-radius: 3px;
+  background: linear-gradient(180deg, #2f353c, #22272c);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.gen-bloque b {
+  color: #e9eef3;
+  font-size: 11px;
+  letter-spacing: 1px;
+}
+
+.gen-bloque small {
+  font-size: 9px;
+  color: #8a939d;
+}
+
+.gen-bloque-fsh4.apagado b,
+.gen-bloque-fsh4.apagado small {
+  color: #f59e0b;
+}
+
+.gen-cable {
+  flex: 1;
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  min-width: 0;
+}
+
+.gen-cable i {
+  position: relative;
+  width: 100%;
+  height: 3px;
+  border-radius: 2px;
+  background: linear-gradient(180deg, #4a4f55, #15171a);
+}
+
+.gen-cable i::after {
+  content: '';
+  position: absolute;
+  right: -2px;
+  top: -3px;
+  border: 4.5px solid transparent;
+  border-left: 6px solid #aab3bc;
+  border-right: none;
+}
+
+.gen-panel.rf-on .gen-cable i {
+  background: linear-gradient(90deg, #ffb400, #6ff7d8);
+  box-shadow: 0 0 5px rgba(111, 247, 216, 0.5);
+}
+
+.gen-cable small {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 9px;
+}
+
+.gen-cerrar,
+.gen-borrar {
+  background: transparent;
+  border: none;
+  color: #8a939d;
+  font-size: 17px;
+  line-height: 1;
+  cursor: pointer;
+  padding: 0 3px;
+}
+
+.gen-cerrar:hover,
+.gen-borrar:hover {
+  color: #f87171;
+}
+
+
+.gen-select,
+.gen-num {
+  background: #15191e;
+  color: #e9eef3;
+  border: 1px solid #0c0e11;
+  border-radius: 3px;
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.7), 0 1px 0 rgba(255, 255, 255, 0.07);
+  font-size: 12px;
+  padding: 4px 5px;
+}
+
+.gen-select {
+  width: 100%;
+  appearance: none;
+  -webkit-appearance: none;
+  padding: 5px 30px 5px 9px;
+  font-weight: 600;
+  color: #eef2f6;
+  cursor: pointer;
+  /* Boton de menu: borde metalico y flecha propia sobre una tecla gris */
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0h10L5 6z' fill='%232a3038'/%3E%3C/svg%3E") no-repeat right 8px center / 10px 6px,
+    linear-gradient(180deg, #e9ecef, #b9c0c7) no-repeat right 0 top 0 / 24px 100%,
+    linear-gradient(180deg, #1c2126, #121519);
+  border: 1px solid #8f98a1;
+  border-radius: 4px;
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.7), 0 0 0 1px #0c0e11, 0 1px 0 1px rgba(255, 255, 255, 0.08);
+}
+
+.gen-select:hover {
+  border-color: #c3cad2;
+}
+
+.gen-select option,
+.gen-select optgroup {
+  color: #e9eef3;
+  background: #1c2126;
+}
+
+.gen-num {
+  width: 78px;
+}
+
+.gen-num:disabled,
+.gen-slider:disabled {
+  opacity: 0.45;
+}
+
+.gen-desc {
+  margin: 8px 0 6px;
+  line-height: 1.4;
+  color: #cbd5e1;
+}
+
+.gen-como {
+  margin: 0 0 8px;
+  padding: 6px 8px;
+  line-height: 1.4;
+  background: rgba(111, 247, 216, 0.07);
+  border-left: 3px solid #6ff7d8;
+  border-radius: 3px;
+  color: #dff7f1;
+}
+
+.gen-botones {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 7px;
+}
+
+/* Si queda un boton suelto, ocupa toda la fila */
+.gen-botones .gen-btn {
+  padding: 6px 4px;
+  white-space: nowrap;
+  font-size: 11.5px;
+}
+
+.gen-botones > :last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+
+.gen-btn {
+  background: linear-gradient(180deg, #4b525b, #363c44);
+  color: #eef2f6;
+  border: 1px solid #1a1e23;
+  border-radius: 4px;
+  padding: 5px 9px;
+  font-size: 12px;
+  box-shadow: 0 2px 0 #15181c, inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  cursor: pointer;
+}
+
+.gen-btn:hover {
+  background: linear-gradient(180deg, #57606a, #3f464f);
+}
+
+.gen-btn:active {
+  transform: translateY(2px);
+  box-shadow: 0 0 0 #15181c, inset 0 1px 2px rgba(0, 0, 0, 0.4);
+}
+
+/* Tecla verde de accion principal, como RF ON / PRESET */
+.gen-btn.principal {
+  color: #f2fff6;
+  background: linear-gradient(180deg, #2ea85e, #1d7a43);
+  border-color: #0f4426;
+  box-shadow: 0 2px 0 #0e3a20, inset 0 1px 0 rgba(255, 255, 255, 0.2);
+}
+
+.gen-btn.principal:hover {
+  background: linear-gradient(180deg, #36b968, #22894b);
+}
+
+.gen-msg {
+  min-height: 14px;
+  margin: 4px 0 2px;
+  font-size: 11px;
+  color: #4ade80;
+}
+
+.gen-panel h4 {
+  margin: 12px 0 6px;
+  font-size: 11px;
+  color: #aab3bc;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+}
+
+.gen-lista {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.gen-senal {
+  padding: 4px 6px;
+  background: linear-gradient(180deg, #2b3138, #252a30);
+  border: 1px solid #15191d;
+  border-radius: 4px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+
+.gen-senal.apagada {
+  opacity: 0.5;
+}
+
+.gen-fila1 {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.gen-nombre {
+  flex: 0 1 auto;
+  min-width: 0;
+  font-weight: 600;
+  color: #f1f5f9;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Tipo y comportamiento de la señal, a continuacion del nombre (completo en el rotulo emergente) */
+.gen-fila1 .gen-meta {
+  flex: 1 1 0;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 10.5px;
+}
+
+.gen-tag {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 1px 5px;
+  border-radius: 3px;
+  color: #0b1220;
+}
+
+.gen-tag.bts { background: #4ade80; }
+.gen-tag.ue { background: #a5b4fc; }
+.gen-tag.int { background: #f87171; }
+.gen-tag.emp { background: #fbbf24; }
+.gen-tag.gen { background: #38bdf8; }
+
+.gen-meta {
+  margin: 3px 0 4px 20px;
+  font-size: 11px;
+  color: #94a3b8;
+}
+
+.gen-fila2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 3px 0 0 20px;
+}
+
+.gen-senal .gen-num {
+  width: 62px;
+  padding: 2px 4px;
+}
+
+.gen-rel {
+  color: #94a3b8;
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.gen-fila2 label,
+.gen-refl label {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: #94a3b8;
+  font-size: 11px;
+}
+
+.gen-slider {
+  flex: 1;
+  min-width: 40px;
+  margin: 0;
+  accent-color: #6ff7d8;
+}
+
+.gen-nueva {
+  margin-top: 8px;
+  padding: 6px 8px;
+  background: #1f2328;
+  border: 1px dashed #4b535c;
+  border-radius: 4px;
+}
+
+.gen-nueva summary {
+  cursor: pointer;
+  color: #6ff7d8;
+  font-weight: 600;
+}
+
+.gen-form {
+  display: grid;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.gen-campo {
+  display: grid;
+  grid-template-columns: 110px 1fr;
+  align-items: center;
+  gap: 6px;
+  color: #94a3b8;
+  font-size: 11px;
+}
+
+.gen-cable .gen-fila2 {
+  margin-left: 0;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.gen-refl {
+  display: grid;
+  grid-template-columns: 1fr auto auto auto;
+  align-items: center;
+  gap: 6px;
+  margin: 4px 0;
+}
+
+.gen-refl .gen-num {
+  width: 58px;
+}
+
+.gen-cable .gen-btn {
+  margin-top: 4px;
+}
+
+/* ---------- Guia paso a paso (configurar uno mismo el FSH4) ---------- */
+.gen-btn.gen-btn-guia.activa {
+  background: #3b2f0a;
+  border-color: #eab308;
+  color: #fde68a;
+}
+
+.gen-objetivo {
+  width: 100%;
+}
+
+.gen-pagina > .gen-campo {
+  margin: 0 0 8px;
+}
+
+.gen-guia {
+  list-style: none;
+  counter-reset: paso;
+  margin: 4px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.gen-paso {
+  counter-increment: paso;
+  position: relative;
+  padding: 4px 8px 4px 30px;
+  background: #1f2328;
+  border: 1px solid #14181c;
+  border-radius: 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.gen-paso::before {
+  content: counter(paso);
+  position: absolute;
+  left: 7px;
+  top: 6px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #3a4149;
+  color: #c2c9d0;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 16px;
+  text-align: center;
+}
+
+.gen-paso-que {
+  color: #e6edf7;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.gen-paso-como {
+  color: #94a3b8;
+  font-size: 11px;
+  font-family: Consolas, 'Cascadia Mono', monospace;
+}
+
+.gen-paso.siguiente {
+  border-color: #eab308;
+  background: #1f1a08;
+}
+
+.gen-paso.siguiente::before {
+  background: #eab308;
+  color: #1f1a08;
+}
+
+.gen-paso.siguiente .gen-paso-como {
+  color: #fde68a;
+}
+
+.gen-paso.hecho {
+  border-color: #166534;
+  background: #0c1f14;
+}
+
+.gen-paso.hecho::before {
+  content: '✓';
+  background: #16a34a;
+  color: #f0fdf4;
+}
+
+.gen-paso.hecho .gen-paso-que {
+  color: #86efac;
+}
+
+.gen-guia-fin {
+  margin-top: 2px;
+  font-size: 11px;
+  color: #94a3b8;
+}
+
+.gen-guia-fin.hecho {
+  color: #4ade80;
+  font-weight: 600;
+}
+/* ---------- Ficheros de escenario y datos guardados ---------- */
+.gen-ficheros {
+  display: flex;
+  gap: 4px;
+  margin-top: -2px;
+}
+
+.gen-enlace {
+  background: none;
+  border: none;
+  padding: 2px 6px;
+  border-radius: 3px;
+  color: #9fe9d8;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.gen-enlace:hover {
+  background: #15191e;
+  color: #e6fff9;
+}
+
+.gen-enlace.peligro {
+  margin-left: auto;
+  color: #94a3b8;
+}
+
+.gen-enlace.peligro:hover {
+  color: #fca5a5;
+}
+
+.gen-msg.error {
+  color: #fca5a5;
+}
+/* Foco visible en los mandos del generador al usar el teclado */
+.gen-panel button:focus-visible,
+.gen-panel select:focus-visible,
+.gen-panel input:focus-visible {
+  outline: 2px solid #6ff7d8;
+  outline-offset: 1px;
+}
+
+/* ---------- Cadena de recepcion: antena Yagi y filtro BPF-1 ---------- */
+.gen-recepcion h4 {
+  margin: 4px 0 6px;
+}
+
+.gen-recepcion h4 + .gen-campo,
+.gen-recepcion .gen-campo {
+  margin: 0 0 6px;
+}
+
+.gen-recepcion .gen-meta {
+  margin-left: 0;
+}
+
+.gen-recepcion .gen-num:disabled {
+  opacity: 0.45;
+}
+
+.gen-bpf-datos {
+  font-variant-numeric: tabular-nums;
+  color: #6ff7d8;
+}
+
+.gen-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin: 6px 0 4px;
+  color: #cbd5e1;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.gen-check input {
+  margin: 1px 0 0;
+  accent-color: #6ff7d8;
+}
+
+/* Bloques del esquema: el filtro en BYPASS se ve atenuado y tachado por el puente */
+.gen-esquema .gen-bloque {
+  min-width: 0;
+}
+
+.gen-bloque-bpf.bypass b {
+  color: #8a939d;
+  text-decoration: line-through;
+}
+
+.gen-bloque-bpf:not(.bypass) {
+  border-color: #6ff7d8;
+}
+
+.gen-bloque-yagi {
+  border-color: #a5b4fc;
+}
+
+/* Tecla del filtro: LED verde propio, encendido solo con el filtro insertado */
+.gen-panel.rf-on .gen-led.gen-led-bpf,
+.gen-led.gen-led-bpf {
+  background: radial-gradient(circle at 50% 55%, #10391f, #07170c 70%);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.8), 0 0 0 2px #0f1114, 0 1px 0 2px rgba(255, 255, 255, 0.08);
+}
+
+.gen-tecla-bpf.filtro-in .gen-led.gen-led-bpf {
+  background: radial-gradient(circle at 50% 55%, #f0fff4 0 1.5px, #7dffa8 2.5px, #22c55e 60%, #11803a);
+  box-shadow:
+    0 0 4px 1px rgba(74, 222, 128, 0.9),
+    0 0 12px 3px rgba(34, 197, 94, 0.4),
+    0 0 0 2px #0f1114;
+}
+
+/* ---------- Apuntamiento de la Yagi: diagrama polar ---------- */
+.gen-apunte {
+  margin: 4px 0 8px;
+}
+
+.gen-polar {
+  display: block;
+  width: 190px;
+  height: 190px;
+  margin: 0 auto 6px;
+  touch-action: none;
+  cursor: grab;
+  background: radial-gradient(circle, #0b1a17 0, #071210 70%, transparent 71%);
+}
+
+.gen-polar:active {
+  cursor: grabbing;
+}
+
+.gen-polar-anillo {
+  fill: none;
+  stroke: #24413b;
+  stroke-width: 0.8;
+  stroke-dasharray: 2 2;
+}
+
+.gen-polar-anillo0 {
+  fill: none;
+  stroke: #3f6e64;
+  stroke-width: 1;
+}
+
+.gen-polar-radial {
+  stroke: #1c332e;
+  stroke-width: 0.6;
+}
+
+.gen-polar-rumbo {
+  fill: #8a939d;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.gen-polar-lobulo {
+  fill: rgba(111, 247, 216, 0.22);
+  stroke: #6ff7d8;
+  stroke-width: 1.3;
+  stroke-linejoin: round;
+}
+
+.gen-polar-eje {
+  stroke: #ffb400;
+  stroke-width: 1.4;
+}
+
+.gen-polar-emisor circle {
+  stroke: #0f1114;
+  stroke-width: 1.2;
+}
+
+.gen-apunte .gen-slider {
+  display: block;
+  width: 100%;
+  margin: 2px 0 4px;
+}
+
+.gen-senal .gen-num.gen-az {
+  width: 50px;
+}
+
+/* ---------- DUT de un puerto (carta de Smith) ---------- */
+.gen-dut h4 {
+  margin: 4px 0 6px;
+}
+
+.gen-dut .gen-campo {
+  margin: 0 0 6px;
+}
+
+.gen-dut .gen-meta {
+  margin-left: 0;
+}
+
+.gen-dut .gen-msg.ok {
+  font-weight: 600;
+}
+
+/* Kit de calibracion R&S FSH-Z28 / FSH-Z29 */
+.gen-kit h4 {
+  margin-top: 4px;
+}
+
+.gen-kit .gen-campo {
+  margin-bottom: 6px;
+}
+
+.gen-kit-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.gen-kit-led {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #2a2f36;
+  box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.6);
+}
+
+.kit-open .gen-kit-led { background: #1f5f35; }
+.kit-short .gen-kit-led { background: #6b1f1f; }
+.kit-load .gen-kit-led { background: #1e3a6b; }
+.kit-thru .gen-kit-led { background: #5b4a1a; }
+.kit-dut .gen-kit-led { background: #3b4149; }
+
+.gen-kit-btn.conectado {
+  border-color: #f59e0b;
+  box-shadow: 0 0 0 1px #f59e0b, 0 2px 0 #15181c;
+}
+
+.kit-open.conectado .gen-kit-led { background: #4ade80; box-shadow: 0 0 6px #4ade80; }
+.kit-short.conectado .gen-kit-led { background: #f87171; box-shadow: 0 0 6px #f87171; }
+.kit-load.conectado .gen-kit-led { background: #60a5fa; box-shadow: 0 0 6px #60a5fa; }
+.kit-thru.conectado .gen-kit-led { background: #fbbf24; box-shadow: 0 0 6px #fbbf24; }
+.kit-dut.conectado .gen-kit-led { background: #e2e8f0; box-shadow: 0 0 6px #e2e8f0; }

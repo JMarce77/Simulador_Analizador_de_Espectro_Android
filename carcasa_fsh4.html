@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rohde & Schwarz FSH4 - Panel Frontal Fotorrealista 3D</title>
+  <!-- App instalable (PWA): icono, pantalla completa y uso sin conexion -->
+  <link rel="manifest" href="manifest.webmanifest" />
+  <meta name="theme-color" content="#24292f" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="FSH4 Sim" />
+  <link rel="icon" type="image/png" href="icons/favicon-32.png" />
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+  <link rel="stylesheet" href="css/carcasa.css" />
+  <link rel="stylesheet" href="css/pantalla.css" />
+  <link rel="stylesheet" href="css/generador.css" />
+  <link rel="stylesheet" href="css/ayuda.css" />
+</head>
+<body>
+
+  <main class="fsh4-unit" id="rs-fsh4-chassis" aria-label="Analizador de Espectro Rohde & Schwarz FSH4">
+    <!-- Protector de goma superior -->
+    <div class="bumper-top"></div>
+
+    <!-- Conjunto superior: identificación y pantalla -->
+    <section class="display-housing">
+      <div class="brand-bar">
+        <div class="rs-logo">
+          <div class="rs-diamond"><span>R/S</span></div>
+          <span>ROHDE &amp; SCHWARZ</span>
+        </div>
+        <div class="model-title">FSH4 &middot; SPECTRUM ANALYZER &middot; 100 kHz - 3.6 GHz</div>
+      </div>
+
+      <div class="screen-bezel">
+        <div class="screen-inner-bezel">
+          <div class="lcd-screen" id="fsh4-display">
+            <!-- Capa óptica sutil de cristal protector -->
+            <div class="lcd-protective-glass" aria-hidden="true"></div>
+
+            <!-- Pantalla de arranque (solo visible mientras el equipo arranca) -->
+            <div class="lcd-boot" id="lcd-boot" aria-hidden="true">
+              <div class="boot-logo">
+                <div class="boot-diamond"><span>R/S</span></div>
+                <span>ROHDE &amp; SCHWARZ</span>
+              </div>
+              <div class="boot-model">R&amp;S FSH4</div>
+              <div class="boot-sub">Handheld Spectrum Analyzer</div>
+              <div class="boot-bar"><div class="boot-bar-fill" id="boot-bar-fill"></div></div>
+              <div class="boot-status" id="boot-status">Booting...</div>
+            </div>
+
+            <!-- Barra de estado superior -->
+            <div class="lcd-topbar">
+              <div>
+                <span>Channel Power</span>
+                <span class="std-name">3GPP WCDMA</span>
+              </div>
+              <div class="sys-info">
+                <span>29/04/09</span>
+                <span>10:41</span>
+                <span class="battery-icon"><span class="battery-fill"></span></span>
+              </div>
+            </div>
+
+            <!-- Cabecera hardware RF -->
+            <div class="lcd-hw-header">
+              <div class="hw-logo-box">
+                <div class="hw-logo-diamond"><span>R/S</span></div>
+              </div>
+              <div>
+                <div id="hw-ref">Ref: -15.0 dBm</div>
+                <div id="hw-att">Att: 10 dB</div>
+              </div>
+              <div>
+                <div><span class="red-dot" id="dot-rbw"></span><span id="hw-rbw">RBW: 30 kHz</span></div>
+                <div id="hw-vbw">VBW: 300 kHz</div>
+              </div>
+              <div>
+                <div><span class="red-dot" id="dot-swt"></span><span id="hw-swt">SWT: 300 ms</span> &nbsp; <span id="hw-trace">Trace: Clear/Write</span></div>
+                <div><span id="hw-trig">Trig: Free Run</span> &nbsp; <span class="red-dot" id="dot-detect"></span><span id="hw-detect">Detect: RMS</span></div>
+              </div>
+            </div>
+
+            <!-- Banner azul de potencia de canal -->
+            <div class="lcd-power-banner">
+              <div class="power-readout-group">
+                <span class="power-label">Power:</span>
+                <span class="power-pill">-3.7</span>
+                <span class="power-unit">dBm</span>
+              </div>
+              <div class="ch-bw-info">Channel BW: &nbsp;&nbsp; 3.84 MHz</div>
+            </div>
+
+            <!-- Rejilla de medición y traza -->
+            <div class="lcd-grid-container" id="grid-container">
+              <canvas id="spectrumCanvas" role="img" aria-label="Pantalla del analizador de espectro"></canvas>
+              <div class="lcd-input-overlay">
+                <span>Ch BW:</span>
+                <div class="lcd-input-value">3.84 MHz</div>
+              </div>
+            </div>
+
+            <!-- Pie de frecuencia -->
+            <div class="lcd-freq-footer">
+              <span>Center: 2.1 GHz</span>
+              <span>Span: 10 MHz</span>
+            </div>
+
+            <!-- Pestañas inferiores de softkeys F1-F6 -->
+            <div class="lcd-softkey-bar">
+              <div class="softkey-tab">Measure</div>
+              <div class="softkey-tab">Standard</div>
+              <div class="softkey-tab">Level<br>Adjust</div>
+              <div class="softkey-tab active-red">Channel<br>BW</div>
+              <div class="softkey-tab">Power<br>Unit</div>
+              <div class="softkey-tab">Power<br>Display</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Panel de botones físicos 3D -->
+    <section class="keypad-deck">
+      <!-- Fila 1: Teclas F1 - F6 -->
+      <div class="f-keys-row">
+        <button type="button" class="hw-btn btn-fkey" id="btn-f1" data-key="F1">F1</button>
+        <button type="button" class="hw-btn btn-fkey" id="btn-f2" data-key="F2">F2</button>
+        <button type="button" class="hw-btn btn-fkey" id="btn-f3" data-key="F3">F3</button>
+        <button type="button" class="hw-btn btn-fkey" id="btn-f4" data-key="F4">F4</button>
+        <button type="button" class="hw-btn btn-fkey" id="btn-f5" data-key="F5">F5</button>
+        <button type="button" class="hw-btn btn-fkey" id="btn-f6" data-key="F6">F6</button>
+      </div>
+
+      <!-- Fila 2: Teclas ovaladas grises de configuración de traza y medición -->
+      <div class="func-keys-row">
+        <button type="button" class="hw-btn btn-oval-mid" id="btn-bw" data-key="BW">BW</button>
+        <button type="button" class="hw-btn btn-oval-mid" id="btn-sweep" data-key="SWEEP">SWEEP</button>
+        <button type="button" class="hw-btn btn-oval-mid" id="btn-trace" data-key="TRACE">TRACE</button>
+        <button type="button" class="hw-btn btn-oval-mid" id="btn-lines" data-key="LINES">LINES</button>
+        <button type="button" class="hw-btn btn-oval-mid" id="btn-mkr" data-key="MKR">MKR</button>
+        <button type="button" class="hw-btn btn-oval-mid" id="btn-meas" data-key="MEAS">MEAS</button>
+        <button type="button" class="hw-btn btn-oval-mid" id="btn-marker" data-key="MARKER">MARKER</button>
+        <button type="button" class="hw-btn btn-oval-mid" id="btn-mode" data-key="MODE">MODE</button>
+      </div>
+
+      <!-- Zona inferior de 3 columnas -->
+      <div class="lower-deck-grid">
+        <!-- Columna Izquierda: FREQ, SPAN, AMPT, USER, POWER -->
+        <div class="left-col-keys">
+          <button type="button" class="hw-btn btn-oval-light" id="btn-freq" data-key="FREQ">FREQ</button>
+          <button type="button" class="hw-btn btn-oval-light" id="btn-span" data-key="SPAN">SPAN</button>
+          <button type="button" class="hw-btn btn-oval-light" id="btn-ampt" data-key="AMPT">AMPT</button>
+          <button type="button" class="hw-btn btn-oval-light" id="btn-user" data-key="USER">USER</button>
+          <button type="button" class="hw-btn btn-power" id="btn-power" data-key="POWER" aria-label="Power">
+            <svg class="icon-svg" viewBox="0 0 24 24" style="width:16px;height:16px;stroke-width:2.5;">
+              <path d="M12 3v9"></path>
+              <path d="M18.36 6.64a9 9 0 1 1-12.73 0"></path>
+            </svg>
+          </button>
+        </div>
+
+        <!-- Columna Central: Teclado alfanumérico, unidades y BACK / CANCEL / ENTER -->
+        <div class="center-numpad-wrap">
+          <div class="numpad-matrix">
+            <!-- Fila 1 -->
+            <div class="key-cell">
+              <span class="sub-legend"></span>
+              <button type="button" class="hw-btn btn-num" id="btn-num-1" data-key="1">1</button>
+            </div>
+            <div class="key-cell">
+              <span class="sub-legend">ABC</span>
+              <button type="button" class="hw-btn btn-num" id="btn-num-2" data-key="2">2</button>
+            </div>
+            <div class="key-cell">
+              <span class="sub-legend">DEF</span>
+              <button type="button" class="hw-btn btn-num" id="btn-num-3" data-key="3">3</button>
+            </div>
+            <div class="key-cell">
+              <span class="sub-legend">( )</span>
+              <button type="button" class="hw-btn btn-unit" id="btn-unit-ghz" data-key="GHz/-dBm">GHz<br>-dBm</button>
+            </div>
+
+            <!-- Fila 2 -->
+            <div class="key-cell">
+              <span class="sub-legend">GHI</span>
+              <button type="button" class="hw-btn btn-num" id="btn-num-4" data-key="4">4</button>
+            </div>
+            <div class="key-cell">
+              <span class="sub-legend">JKL</span>
+              <button type="button" class="hw-btn btn-num" id="btn-num-5" data-key="5">5</button>
+            </div>
+            <div class="key-cell">
+              <span class="sub-legend">MNO</span>
+              <button type="button" class="hw-btn btn-num" id="btn-num-6" data-key="6">6</button>
+            </div>
+            <div class="key-cell">
+              <span class="sub-legend">(m)</span>
+              <button type="button" class="hw-btn btn-unit" id="btn-unit-mhz" data-key="MHz/dBm">MHz<br>dBm</button>
+            </div>
+
+            <!-- Fila 3 -->
+            <div class="key-cell">
+              <span class="sub-legend">PQRS</span>
+              <button type="button" class="hw-btn btn-num" id="btn-num-7" data-key="7">7</button>
+            </div>
+            <div class="key-cell">
+              <span class="sub-legend">TUV</span>
+              <button type="button" class="hw-btn btn-num" id="btn-num-8" data-key="8">8</button>
+            </div>
+            <div class="key-cell">
+              <span class="sub-legend">WXYZ</span>
+              <button type="button" class="hw-btn btn-num" id="btn-num-9" data-key="9">9</button>
+            </div>
+            <div class="key-cell">
+              <span class="sub-legend">(&mu;)</span>
+              <button type="button" class="hw-btn btn-unit" id="btn-unit-khz" data-key="kHz">kHz</button>
+            </div>
+
+            <!-- Fila 4 -->
+            <div class="key-cell">
+              <span class="sub-legend"></span>
+              <button type="button" class="hw-btn btn-num" id="btn-minus" data-key="-">-</button>
+            </div>
+            <div class="key-cell">
+              <span class="sub-legend"></span>
+              <button type="button" class="hw-btn btn-num" id="btn-num-0" data-key="0">0</button>
+            </div>
+            <div class="key-cell">
+              <span class="sub-legend"></span>
+              <button type="button" class="hw-btn btn-num" id="btn-dot" data-key=".">.</button>
+            </div>
+            <div class="key-cell">
+              <span class="sub-legend">(n)</span>
+              <button type="button" class="hw-btn btn-unit" id="btn-unit-hz" data-key="Hz">Hz</button>
+            </div>
+          </div>
+
+          <!-- Fila inferior: BACK, CANCEL, ENTER -->
+          <div class="action-keys-row">
+            <button type="button" class="hw-btn btn-action-grey" id="btn-back" data-key="BACK">BACK</button>
+            <button type="button" class="hw-btn btn-action-grey" id="btn-cancel" data-key="CANCEL">CANCEL</button>
+            <button type="button" class="hw-btn btn-enter" id="btn-enter" data-key="ENTER">ENTER</button>
+          </div>
+        </div>
+
+        <!-- Columna Derecha: Rueda giratoria, botones laterales y cruceta + PRESET -->
+        <div class="right-col-controls">
+          <div class="wheel-and-side-wrap">
+            <!-- Rueda física giratoria -->
+            <div class="rotary-well">
+              <div class="rotary-knob" id="rotary-wheel" role="slider" aria-label="Rueda giratoria central" aria-valuetext="Flechas para girar, Enter para confirmar" tabindex="0">
+                <div class="rotary-center-cap"></div>
+              </div>
+            </div>
+
+            <!-- Teclas laterales: SAVE/RECALL, SETUP, PRINT -->
+            <div class="side-utility-keys">
+              <div class="side-key-group">
+                <span class="side-key-label">SAVE/RECALL</span>
+                <button type="button" class="hw-btn btn-side-pill" id="btn-save-recall" data-key="SAVE_RECALL" aria-label="Save Recall"></button>
+              </div>
+              <div class="side-key-group">
+                <span class="side-key-label">SETUP</span>
+                <button type="button" class="hw-btn btn-side-pill" id="btn-setup" data-key="SETUP" aria-label="Setup"></button>
+              </div>
+              <div class="side-key-group">
+                <span class="side-key-label">
+                  <svg viewBox="0 0 16 12" style="width:10px;height:8px;stroke:#2c313a;fill:none;stroke-width:1.4;">
+                    <rect x="3" y="1" width="10" height="3"></rect>
+                    <rect x="1" y="4" width="14" height="5" rx="1"></rect>
+                    <rect x="4" y="7" width="8" height="4" fill="#dfe3ea"></rect>
+                  </svg>
+                </span>
+                <button type="button" class="hw-btn btn-side-pill" id="btn-screenshot" data-key="SCREENSHOT" aria-label="Screenshot"></button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Cruceta de dirección + Botón PRESET -->
+          <div class="dpad-and-preset">
+            <div class="dpad-cluster">
+              <button type="button" class="hw-btn btn-arrow btn-arrow-left" id="btn-arrow-left" data-key="LEFT" aria-label="Izquierda">
+                <svg class="icon-svg" viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"></polyline></svg>
+              </button>
+              <button type="button" class="hw-btn btn-arrow btn-arrow-up" id="btn-arrow-up" data-key="UP" aria-label="Arriba">
+                <svg class="icon-svg" viewBox="0 0 24 24"><polyline points="18 15 12 9 6 15"></polyline></svg>
+              </button>
+              <button type="button" class="hw-btn btn-arrow btn-arrow-down" id="btn-arrow-down" data-key="DOWN" aria-label="Abajo">
+                <svg class="icon-svg" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"></polyline></svg>
+              </button>
+              <button type="button" class="hw-btn btn-arrow btn-arrow-right" id="btn-arrow-right" data-key="RIGHT" aria-label="Derecha">
+                <svg class="icon-svg" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>
+              </button>
+            </div>
+
+            <div class="preset-wrap">
+              <span class="preset-label">PRESET</span>
+              <button type="button" class="hw-btn btn-preset" id="btn-preset" data-key="PRESET" aria-label="Preset"></button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Protector de goma inferior -->
+    <div class="bumper-bottom">
+      <div class="bumper-hole"></div>
+      <div class="bumper-hole"></div>
+    </div>
+  </main>
+ <script src="js/utilidades.js"></script>
+  <script src="js/transductores.js"></script>
+  <script src="js/estado.js"></script>
+  <script src="js/senal.js"></script>
+  <script src="js/grafica.js"></script>
+  <script src="js/controles.js"></script>
+  <script src="js/menus.js"></script>
+  <script src="js/medidas.js"></script>
+  <script src="js/modos.js"></script>
+  <script src="js/generador.js"></script>
+  <script src="js/persistencia.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/demodulador.js"></script>
+  <script src="js/ayuda_textos.js"></script>
+  <script src="js/ayuda.js"></script>
+  <script>
+    // Escala la carcasa para que quepa entera en la ventana sin scroll (nunca la agranda).
+    // Con el panel de Ayuda (izquierda) o el Generador (derecha) abiertos, la carcasa se reduce y
+    // se desplaza al hueco libre para que el panel no la tape (en tableta y portátil). Si con los
+    // dos abiertos no queda hueco, al abrir uno se cierra el otro; y si ni con uno cabe el equipo
+    // legible (móvil en vertical), el panel la cubre.
+    (function () {
+      const ESCALA_MINIMA = 0.4;
+      const SEPARACION = 10;   // aire entre el panel (y su pestaña) y la carcasa
+
+      // Ancho que ocupa un panel abierto, contando la pestaña que sobresale de su borde
+      function anchoPanel(selector) {
+        const p = document.querySelector(selector);
+        if (!p || !p.classList.contains('abierto')) return 0;
+        const pestana = p.querySelector('.ay-tab, .gen-tab');
+        const extra = pestana ? Math.max(0, pestana.offsetWidth - 4) : 0;
+        return p.offsetWidth + extra + SEPARACION;
+      }
+
+      // recienAbierto: panel que se acaba de abrir (para cerrar el otro si no caben los dos)
+      function ajustarCarcasa(recienAbierto) {
+        const unidad = document.getElementById('rs-fsh4-chassis');
+        if (!unidad) return;
+        const cs = getComputedStyle(document.body);
+        const margen = 12; // orejetas del protector superior y sombras
+        const padIzq = parseFloat(cs.paddingLeft);
+        const padDer = parseFloat(cs.paddingRight);
+        const altoDisp = window.innerHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - margen;
+        const escalaPara = (ancho) => Math.min(1, altoDisp / unidad.offsetHeight, ancho / unidad.offsetWidth);
+
+        let escala = escalaPara(window.innerWidth - padIzq - padDer);
+        let desplaz = 0;
+        const izq = Math.max(padIzq, anchoPanel('.ay-panel'));
+        const der = Math.max(padDer, anchoPanel('.gen-panel'));
+        // Solo se mueve si el panel la taparía (en un monitor ancho cabe todo sin tocarla)
+        const medioAncho = unidad.offsetWidth * escala / 2;
+        const centro = padIzq + (window.innerWidth - padIzq - padDer) / 2;
+        const tapada = centro - medioAncho < izq || centro + medioAncho > window.innerWidth - der;
+        if (tapada) {
+          const conPaneles = escalaPara(window.innerWidth - izq - der);
+          const otro = recienAbierto && document.querySelector(
+            recienAbierto.classList.contains('ay-panel') ? '.gen-panel.abierto' : '.ay-panel.abierto');
+          if (conPaneles < ESCALA_MINIMA && otro) {
+            otro.classList.remove('abierto');   // el observador vuelve a ajustar con un solo panel
+            return;
+          }
+          if (conPaneles >= ESCALA_MINIMA) {
+            escala = conPaneles;
+            desplaz = (izq - padIzq - (der - padDer)) / 2;
+          }
+        }
+        const partes = [];
+        if (desplaz) partes.push(`translateX(${desplaz.toFixed(1)}px)`);
+        if (escala < 1) partes.push(`scale(${escala.toFixed(4)})`);
+        unidad.style.transform = partes.join(' ');
+        if (window.FSH4Grafica) window.FSH4Grafica.renderizar();
+      }
+      ajustarCarcasa();
+      window.addEventListener('resize', () => ajustarCarcasa());
+      window.addEventListener('load', () => ajustarCarcasa());
+      // Al abrir o cerrar un panel (se construyen en DOMContentLoaded; el generador cambia otras
+      // clases a menudo, así que solo cuenta el estado abierto/cerrado). Al terminar la
+      // animación se vuelve a dibujar la pantalla, ya con su tamaño final.
+      let abiertos = '';
+      function vigilarPaneles() {
+        const paneles = document.querySelectorAll('.ay-panel, .gen-panel');
+        const observador = new MutationObserver(() => {
+          const ahora = Array.from(paneles, (p) => p.classList.contains('abierto') ? 1 : 0).join('');
+          if (ahora === abiertos) return;
+          const recien = Array.from(paneles).find((p, i) => ahora[i] === '1' && abiertos[i] !== '1');
+          abiertos = ahora;
+          ajustarCarcasa(recien);
+        });
+        paneles.forEach((p) => observador.observe(p, { attributes: true, attributeFilter: ['class'] }));
+      }
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', vigilarPaneles);
+      else vigilarPaneles();
+      const unidad = document.getElementById('rs-fsh4-chassis');
+      if (unidad) unidad.addEventListener('transitionend', (ev) => {
+        if (ev.target === unidad && window.FSH4Grafica) window.FSH4Grafica.renderizar();
+      });
+    })();
+  </script>
+ <script>
+    (function () {
+      window.FSH4Grafica.renderizar();
+      window.FSH4Controles.iniciar();
+      window.FSH4Menus.iniciar();
+      window.FSH4Persistencia.iniciar();   // recupera la sesion anterior
+      // Arrancan apagados el analizador (hay que pulsar POWER) y la salida de RF del
+      // generador (RF ON/OFF); las pruebas automaticas los encuentran encendidos
+      if (!window.FSH4_PRUEBAS) {
+        window.FSH4Menus.apagarAlCargar();
+        window.FSH4Generador.apagarSalidaRf();
+      }
+      // Service worker de la app instalable: solo servida por http(s) (no con file://)
+      if (!window.FSH4_PRUEBAS && 'serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+        navigator.serviceWorker.register('sw.js').catch(function (err) {
+          console.warn('FSH4: no se pudo registrar el service worker', err);
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

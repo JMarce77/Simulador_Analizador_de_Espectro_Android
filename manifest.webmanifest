@@ -1,0 +1,20 @@
+{
+  "name": "Simulador analizador FSH4",
+  "short_name": "FSH4 Sim",
+  "description": "Simulador de formación del analizador de espectro y redes portátil R&S FSH4, con generador de escenarios RF y práctica guiada.",
+  "lang": "es",
+  "id": "./carcasa_fsh4.html",
+  "start_url": "./carcasa_fsh4.html",
+  "scope": "./",
+  "display": "fullscreen",
+  "display_override": ["fullscreen", "standalone"],
+  "orientation": "any",
+  "background_color": "#c4cbd3",
+  "theme_color": "#24292f",
+  "categories": ["education", "utilities"],
+  "icons": [
+    { "src": "icons/icono-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icono-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icono-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
