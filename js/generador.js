@@ -563,8 +563,32 @@
       else if (typeof sug.refDbm === 'number') E.actualizar({ referenciaDbm: sug.refDbm });
     } else if (modo === 'SPECTRUM') Me.aplicarMenu('SPECTRUM');
     else Me.aplicarMenu(Me.menuRaiz(E.obtener()));
+    // Con la salida del generador cortada no se vería nada: se enciende (el estado del
+    // generador se guarda en cada dispositivo y podía haberse quedado en RF OFF)
+    const rfEncendida = !S().salidaRf() && S().escenario().emisores.length > 0;
+    if (rfEncendida) S().fijarSalidaRf(true);
     refrescarAnalizador();
-    return S().salidaRf() || !S().escenario().emisores.length ? 'Analizador configurado' : 'Analizador configurado (salida en RF OFF: pulsa RF ON/OFF)';
+    if (rfEncendida) pintar();   // la tecla RF ON/OFF del panel
+    const avisos = avisosEscenario();
+    return `Analizador configurado${rfEncendida ? ' y salida RF encendida' : ''}.${avisos.length ? ` Atención: ${avisos.join('; ')}.` : ''}`;
+  }
+
+  // Diferencias con el escenario del catálogo que cambian lo que se ve en pantalla. Se guardan
+  // entre sesiones en cada dispositivo, así que la misma sugerencia puede dar otra traza.
+  function avisosEscenario() {
+    const avisos = [];
+    const esc = S().escenario();
+    const entrada = entradaCatalogo(S().idEscenario());
+    const apagadas = esc.emisores.filter((em) => em.apagado && !em.pim).map((em) => `«${em.nombre}»`);
+    if (apagadas.length) avisos.push(`${apagadas.length === 1 ? 'la señal' : 'las señales'} ${apagadas.join(', ')} ${apagadas.length === 1 ? 'está apagada' : 'están apagadas'}`);
+    if (entrada && !entrada.importado && S().idEscenario() !== ID_LIBRE
+      && JSON.stringify(definicion(esc)) !== JSON.stringify(definicion(construir(entrada)))) {
+      avisos.push('el escenario tiene cambios respecto al original (pulsa «Restaurar escenario» para verlo como es)');
+    }
+    const cad = S().cadenaRx();
+    if (cad.yagi) avisos.push('la recepción es por la antena Yagi (Antena / BPF)');
+    if (!cad.bypass) avisos.push('el filtro BPF-1 está activado (Antena / BPF)');
+    return avisos;
   }
 
   // ===================================================================================
@@ -1179,7 +1203,7 @@
     const estadoMsg = el('div', { class: `gen-msg${/^No se puede|no es JSON/.test(mensajePanel) ? ' error' : ''}`, text: mensajePanel });
     mensajePanel = '';
     pe.appendChild(el('div', { class: 'gen-botones' }, [
-      sug ? el('button', { class: 'gen-btn principal', type: 'button', text: 'Configurar analizador', title: 'El simulador pone el FSH4 en la configuración sugerida', onclick: () => { estadoMsg.textContent = aplicarSugerencia(sug); actualizarGuia(); } }) : null,
+      sug ? el('button', { class: 'gen-btn principal', type: 'button', text: 'Configurar analizador', title: 'El simulador pone el FSH4 en la configuración sugerida', onclick: () => { mensajePanel = aplicarSugerencia(sug); pintar(); } }) : null,
       sug ? el('button', {
         class: `gen-btn gen-btn-guia${guiaAbierta ? ' activa' : ''}`, type: 'button', text: guiaAbierta ? 'Ocultar guía' : 'Configurarlo yo (guía)',
         title: 'Muestra los pasos para configurar tú el FSH4 con sus teclas',
