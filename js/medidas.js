@@ -858,7 +858,7 @@
     ACLR: { titulo: 'ACLR', softkeys: ['Meas\nMode', 'Standard', 'Level\nAdjust', 'Channel\nSettings', 'Power\nDisplay', ''], activaIndice: 3 },
     SEM: { titulo: 'Spectrum Emission Mask', softkeys: ['Meas\nMode', 'Standard', 'Adjust\nSettings', 'View\nList', '', ''], activaIndice: 0 },
     HARM: { titulo: 'Harmonic Distortion', softkeys: ['Meas\nMode', 'Harmonics', 'Adjust\nSettings', '', '', ''], activaIndice: 1 },
-    SPGM: { titulo: 'Spectrogram', softkeys: ['Meas\nMode', 'Hold', 'Clear', '', '', ''], activaIndice: 0 },
+    SPGM: { titulo: 'Spectrogram', softkeys: ['Meas\nMode', 'Hold', 'Clear', 'Spgm\nSettings', '', ''], activaIndice: 0 },
     TDMA: { titulo: 'TDMA Power', softkeys: ['Meas\nMode', 'Standard', 'Level\nAdjust', 'Burst\nLength', '', ''], activaIndice: 3 },
     AMMOD: { titulo: 'AM Modulation Depth', softkeys: ['Meas\nMode', 'Threshold', 'Adjust\nSettings', '', '', ''], activaIndice: 1 },
     SPUR: { titulo: 'Spurious Emission', softkeys: ['Meas\nMode', 'Start\nMeas', 'Carrier\nStart', 'Carrier\nStop', 'View\nList', ''], activaIndice: 1 }
@@ -933,6 +933,7 @@
       if (idx === 0) abrirMeasMode(e, api);
       else if (idx === 1) { api.actualizar({ spgmHold: !e.spgmHold }); api.mensaje(e.spgmHold ? 'Spectrogram Hold' : 'Spectrogram Running'); }
       else if (idx === 2) { if (espectrograma()) espectrograma().limpiar(); api.mensaje('Spectrogram Cleared'); }
+      else if (idx === 3 && global.FSH4Modos) global.FSH4Modos.abrirAjustesEspectrograma(api);
     },
     TDMA: (idx, e, api) => {
       if (idx === 0) abrirMeasMode(e, api);

@@ -1435,6 +1435,7 @@
     renderizar: renderSpectrumDisplay,
     descargarCapturaPng: descargarCapturaPng,
     indicadorSobrecarga: indicadorSobrecarga,
+    comprobarLimites: comprobarLimites,
     obtenerPicoIndice: function () {
       const estado = global.FSH4Estado ? global.FSH4Estado.obtener() : {
         referenciaDbm: -15.0,

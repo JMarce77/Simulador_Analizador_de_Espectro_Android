@@ -545,7 +545,9 @@
     // Ref Offset: atenuacion o acoplador entre el equipo y el analizador (0 dB si no se indica)
     cambios.refOffsetDb = typeof sug.refOffsetDb === 'number' ? sug.refOffsetDb : 0;
     if (modo === 'SPECTRUM') Object.assign(cambios, { modoOperacion: 'Spectrum', estandarActivo: '', modoTraza: 'Clear/Write', mostrarLimitesCanal: false, spanCero: false });
-    if (modo === 'IA') Object.assign(cambios, { traceMath: 'Off' });
+    // Escala de colores del espectrograma (Spectrogram Settings, manual 5.1.11.3): la misma que la
+    // de la traza para que los colores aprovechen el rango de las señales del escenario
+    if (modo === 'IA') Object.assign(cambios, { traceMath: 'Off' }, escalaSpgm(sug));
     E.actualizar(cambios);
     // Calibracion del puerto 1 con el span ya puesto (salvo en el escenario de los patrones)
     if (modo === 'NA') {
@@ -842,6 +844,11 @@
     return { n: numero(mhz * 1e3), u: 'kHz' };
   }
 
+  // Escala de colores del espectrograma para un escenario: la de la traza sugerida
+  function escalaSpgm(sug) {
+    return typeof sug.refDbm === 'number' ? { spgmRefDbm: sug.refDbm, spgmRangoDb: sug.rangoDb || 100 } : {};
+  }
+
   function pasosGuia(sug) {
     if (!sug) return [];
     const dtf = () => global.FSH4Modos.ajustes().DTF.cfg;
@@ -929,6 +936,14 @@
         que: `Rango vertical ${sug.rangoDb} dB`,
         como: `AMPT › Range › ${sug.rangoDb} dB`,
         hecho: (e) => enModo(e) && Number(e.rangoVerticalDb) === sug.rangoDb
+      });
+    }
+    if (sug.modo === 'IA' && typeof sug.refDbm === 'number') {
+      const sp = escalaSpgm(sug);
+      pasos.push({
+        que: `Colores del espectrograma: referencia ${sp.spgmRefDbm} dBm y rango ${sp.spgmRangoDb} dB`,
+        como: `MEAS › Spgm Settings › Spectrogram Reference Level (${sp.spgmRefDbm < 0 ? `teclea ${-sp.spgmRefDbm} › tecla GHz/−dBm` : `teclea ${sp.spgmRefDbm} › tecla MHz/dBm`}) y Spectrogram Level Range (teclea ${sp.spgmRangoDb} › ENTER)`,
+        hecho: (e) => enModo(e) && casi(e.spgmRefDbm, sp.spgmRefDbm, 0.05) && casi(e.spgmRangoDb, sp.spgmRangoDb, 0.5)
       });
     }
     if (sug.preamp) {

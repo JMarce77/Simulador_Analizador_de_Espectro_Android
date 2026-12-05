@@ -1982,7 +1982,7 @@
     'displayLineActiva', 'displayLineDbm', 'limiteSupDbm', 'limiteInfDbm', 'limitesOn', 'audioBeep',
     'mostrarTrace2', 'mostrarMemoria', 'trazaMemoria', 'traceMath', 'verListaMarcadores', 'ndbActivo', 'ndbDb',
     'obwPct', 'aclrTx', 'aclrAdj', 'aclrEspMhz', 'aclrRelativo', 'aclrLimites', 'semLista', 'harmN',
-    'spgmHold', 'tdmaBurstMs', 'amUmbralDbm', 'espPortIniMhz', 'espPortFinMhz', 'espLista',
+    'spgmHold', 'spgmRefDbm', 'spgmRangoDb', 'tdmaBurstMs', 'amUmbralDbm', 'espPortIniMhz', 'espPortFinMhz', 'espLista',
     // Los datasets guardan los transductores activos y los vuelven a activar (manual 5.4.4)
     'transductorPrimario', 'transductorSecundario'
   ];

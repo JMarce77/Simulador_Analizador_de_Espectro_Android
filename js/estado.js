@@ -69,6 +69,8 @@
     aclrLimites: false,        // ACLR: Check Channel Limits (manual 5.1.5.6)
     harmN: 2,                  // Harmonic Distortion: numero de armonicos, 2 a 6 (manual 5.1.7.1)
     spgmHold: false,           // Spectrogram: Hold (manual 5.1.11.1)
+    spgmRefDbm: 30,            // Spectrogram Settings: nivel de referencia de los colores (manual 5.1.11.3)
+    spgmRangoDb: 150,          // Spectrogram Settings: rango de niveles de los colores (manual 5.1.11.3)
     tdmaBurstMs: 0.5428,       // TDMA Power: longitud de rafaga (manual 5.1.4.2)
     amUmbralDbm: -80,          // AM Modulation Depth: umbral de la portadora (manual 5.1.8.1)
     espPortIniMhz: 2110,       // Spurious Emission: banda de la portadora (manual 5.1.9.1)

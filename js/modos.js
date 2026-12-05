@@ -981,13 +981,18 @@
       const rango = Number(estado.rangoVerticalDb) || 100;
       const sup = ref + ((10 - (Number(estado.refPosicion) || 10)) / 10) * rango;
       const altoEsp = Math.round(g.plotH * 0.38);
-      panelTraza(ctx, { x: g.padLeft, y: g.padTop, w: g.plotW, h: altoEsp }, traza, sup, rango, '#fde047', 0, 4, U.offsetNivelDb(estado));
+      const rectTraza = { x: g.padLeft, y: g.padTop, w: g.plotW, h: altoEsp };
+      panelTraza(ctx, rectTraza, traza, sup, rango, '#fde047', 0, 4, U.offsetNivelDb(estado));
+      lineasPanel(ctx, rectTraza, traza, sup, rango, estado);
       const y0 = g.padTop + altoEsp + 4;
       const altoW = g.plotH - altoEsp - 4;
       const filaH = 1.6;
       const filas = Math.min(historial.length, Math.floor(altoW / filaH));
       if (filas > 0) {
-        const imagen = imagenHistorial(filas, sup - rango, rango);
+        // Los colores tienen su propia escala (Spectrogram Settings, manual 5.1.11.3): el Ref Level
+        // de AMPT no les afecta, ni la escala del espectrograma a la traza de arriba
+        const s = escalaEspectrograma(estado);
+        const imagen = imagenHistorial(filas, s.ref - s.rango, s.rango);
         ctx.save();
         ctx.imageSmoothingEnabled = false;
         ctx.drawImage(imagen, g.padLeft, y0, g.plotW, filas * filaH);
@@ -1005,6 +1010,54 @@
       lineas: () => historial.length,
       fuente: { clave: o.clave || (() => 'spectrogram'), dibujar }
     };
+  }
+
+  // Escala de colores del espectrograma (manual 5.1.11.3): por defecto 30 dBm y 150 dB
+  function escalaEspectrograma(estado) {
+    const ref = Number(estado.spgmRefDbm);
+    const rango = Number(estado.spgmRangoDb);
+    return { ref: Number.isFinite(ref) ? ref : 30, rango: rango > 0 ? rango : 150 };
+  }
+
+  // Display line y limit lines en la traza de arriba del espectrograma. El manual no dice si el
+  // FSH4 las muestra en esta vista (comportamiento supuesto): esa ventana es una traza de
+  // espectro como la del modo Spectrum, así que se dibujan y comprueban igual (manual 5.2.7 y 5.2.8)
+  function lineasPanel(ctx, r, valores, sup, rango, estado) {
+    const yDe = (v) => (v <= sup && v >= sup - rango ? Math.round(r.y + ((sup - v) / rango) * r.h) + 0.5 : null);
+    const linea = (y, color) => {
+      if (y === null) return;
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 1.1;
+      ctx.beginPath(); ctx.moveTo(r.x + 1, y); ctx.lineTo(r.x + r.w - 1, y); ctx.stroke();
+    };
+    const chequeo = G().comprobarLimites(estado, valores);
+    ctx.save();
+    if (estado.limitesOn !== false) [estado.limiteSupDbm, estado.limiteInfDbm].forEach((n) => { if (typeof n === 'number') linea(yDe(n), '#ef4444'); });
+    if (chequeo) {
+      // Tramos de la traza que violan el limite, en rojo (mismas coordenadas que panelTraza)
+      const yTraza = (v) => r.y + acotar((sup - v) / rango, 0.01, 0.99) * r.h;
+      const xTraza = (i) => r.x + (i / (valores.length - 1)) * r.w;
+      ctx.strokeStyle = '#ef4444';
+      ctx.lineWidth = 1.3;
+      ctx.beginPath();
+      for (let i = 1; i < valores.length; i++) {
+        if (chequeo.viola[i] || chequeo.viola[i - 1]) { ctx.moveTo(xTraza(i - 1), yTraza(valores[i - 1])); ctx.lineTo(xTraza(i), yTraza(valores[i])); }
+      }
+      ctx.stroke();
+    }
+    if (estado.displayLineActiva) linea(yDe(Number(estado.displayLineDbm)), '#3b82f6');
+    estado.limiteResultado = chequeo ? (chequeo.fallo ? 'Fail' : 'Pass') : null;
+    const rotulos = [];
+    if (estado.displayLineActiva) rotulos.push([`Display Line: ${(Number(estado.displayLineDbm) + U.offsetNivelDb(estado)).toFixed(1)} ${U.unidadNivel(estado)}`, '#93c5fd']);
+    if (chequeo) rotulos.push([`Limit Check: ${chequeo.fallo ? 'Fail' : 'Pass'}`, chequeo.fallo ? '#fca5a5' : '#86efac']);
+    rotulos.forEach(([t, color], i) => {
+      const y = r.y + r.h - 7 - (rotulos.length - 1 - i) * 10;
+      ctx.font = `600 7px ${FUENTE}`;
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.9)';
+      ctx.fillRect(r.x + 3, y - 5, ctx.measureText(t).width + 8, 10);
+      texto(ctx, t, r.x + 7, y, { tam: 7, color });
+    });
+    ctx.restore();
   }
 
   const espectrogramaIA = crearEspectrograma({ clave: () => 'IA-spectrogram' });
@@ -1504,7 +1557,7 @@
     RX_FREQ: { titulo: 'Frequency', softkeys: ['Freq', 'Scan\nStart', 'Scan\nStop', 'Scan\nStep', '', ''], activaIndice: 0, parametroExt: 'frecuenciaCentroGhz' },
     RX_BW: { titulo: 'Bandwidth', softkeys: ['RBW', '', '', '', '', ''], activaIndice: 0 },
     RX_SWEEP: { titulo: 'Sweep', softkeys: ['Meas\nTime', '', '', '', '', ''], activaIndice: 0, parametroExt: 'rxTiempo' },
-    IA_MEAS: { titulo: 'Interference Analyzer', softkeys: ['Spectrum', 'Spectro-\ngram', 'Diff\nMode', 'Store\nRef', 'Clear\nHistory', ''], activaIndice: 1 },
+    IA_MEAS: { titulo: 'Interference Analyzer', softkeys: ['Spectrum', 'Spectro-\ngram', 'Diff\nMode', 'Store\nRef', 'Clear\nHistory', 'Spgm\nSettings'], activaIndice: 1 },
     MAPS_MEAS: { titulo: 'Maps', softkeys: ['Meas\nMode', 'GPS\nPosition', 'Zoom In', 'Zoom Out', 'Settings', 'Map'], activaIndice: 0 },
     DM_MEAS: { titulo: 'Digital Modulation', softkeys: ['Result\nDisplay', 'Display\nSettings', 'Level\nAdjust', 'Signal\nSettings', 'Power\nSettings', 'Antenna\nSettings'], activaIndice: 0 }
   };
@@ -1692,7 +1745,7 @@
       } else if (idx === 4) {
         espectrogramaIA.limpiar();
         api.mensaje('Spectrogram Cleared');
-      }
+      } else if (idx === 5) abrirAjustesEspectrograma(api);
     },
 
     MAPS_MEAS: (idx, estado, api) => {
@@ -1743,7 +1796,12 @@
     api.abrirSub('DTF_LISTA', `DTF List (Threshold ${cfg.umbralDb} dB)`, filas.concat(['Threshold...', 'Exit']), '');
   }
 
+  // Spectrogram Settings (manual 5.1.11.3): referencia y rango de la escala de colores
+  const AJUSTES_SPGM = ['Spectrogram Reference Level', 'Spectrogram Level Range'];
+  function abrirAjustesEspectrograma(api) { api.abrirSub('SPGM_SET', 'Spectrogram Settings', AJUSTES_SPGM, ''); }
+
   const submenus = {
+    SPGM_SET: (op, sub, estado, api) => api.abrirCampo(op === AJUSTES_SPGM[1] ? 'spgmRango' : 'spgmRef'),
     MODE_DM: (op) => {
       const info = INFO_DM[op];
       const est = E().obtener();
@@ -1900,6 +1958,14 @@
   };
 
   const parametros = {
+    spgmRef: parametro({
+      etiqueta: 'Spectrogram Ref Level:', min: -150, max: 30, paso: 1, pasoCursor: 10, dec: 1, conv: aDb,
+      leer: (e) => escalaEspectrograma(e).ref, escribir: (e, v) => E().actualizar({ spgmRefDbm: v }), fmt: (v) => `${v} dBm`
+    }),
+    spgmRango: parametro({
+      etiqueta: 'Spectrogram Level Range:', min: 10, max: 200, paso: 1, pasoCursor: 10, dec: 0,
+      leer: (e) => escalaEspectrograma(e).rango, escribir: (e, v) => E().actualizar({ spgmRangoDb: v }), fmt: (v) => `${v} dB`
+    }),
     modRef: {
       etiqueta: 'Ref:',
       valor: (estado) => {
@@ -1988,6 +2054,7 @@
     asistenteCal: () => (asistenteActivo() ? { modo: asistente.modo, metodo: asistente.metodo, paso: asistente.i, pasos: asistente.pasos.slice() } : null),
     resolverTecla: resolverTecla,
     crearEspectrograma: crearEspectrograma,
+    abrirAjustesEspectrograma: abrirAjustesEspectrograma,
     esModoPropio: esModoPropio,
     fuenteTraza: fuenteTraza,
     barraSuperior: barraSuperior,
