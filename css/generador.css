@@ -1160,6 +1160,12 @@ html.vertical .gen-body {
   border-width: 4px;
 }
 
+/* Nada se encoge: lo que no quepa se ve desplazando la hoja (si no, el display FREQ / LEVEL,
+   con overflow hidden, se aplastaba hasta una franja sin datos) */
+html.vertical .gen-body > * {
+  flex-shrink: 0;
+}
+
 html.vertical .gen-pagina {
   flex: none;
   overflow: visible;
