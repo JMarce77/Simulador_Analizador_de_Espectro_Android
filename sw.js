@@ -4,10 +4,13 @@
  * Estrategia "primero la red": con conexion siempre se carga la version publicada (y se
  * actualiza la copia guardada); sin conexion, o si la red tarda mas de TIEMPO_RED_MS, se usa la
  * copia guardada. Asi, al publicar cambios no hace falta tocar este fichero; solo hay que subir
- * VERSION si se añaden o quitan ficheros de la lista. El manual PDF no se guarda (14 MB). */
+ * VERSION si se añaden o quitan ficheros de la lista. El manual PDF no se guarda (14 MB).
+ *
+ * Las peticiones a la red revalidan con el servidor (cache: 'no-cache'): si no, el navegador
+ * podría devolver su copia HTTP antigua y la app tardaría en ver la versión publicada. */
 'use strict';
 
-const VERSION = 'fsh4-v1';
+const VERSION = 'fsh4-v4';
 const TIEMPO_RED_MS = 4000;
 const FICHEROS = [
   './',
@@ -28,6 +31,8 @@ const FICHEROS = [
   './js/medidas.js',
   './js/modos.js',
   './js/generador.js',
+  './js/itinerario.js',
+  './js/preguntas.js',
   './js/persistencia.js',
   './js/audio.js',
   './js/demodulador.js',
@@ -41,7 +46,7 @@ const FICHEROS = [
 ];
 
 self.addEventListener('install', (ev) => {
-  ev.waitUntil(caches.open(VERSION).then((c) => c.addAll(FICHEROS)).then(() => self.skipWaiting()));
+  ev.waitUntil(caches.open(VERSION).then((c) => c.addAll(FICHEROS.map((f) => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
 
 // Borra las copias de versiones anteriores
@@ -66,7 +71,7 @@ self.addEventListener('fetch', (ev) => {
   if (req.method !== 'GET' || url.origin !== self.location.origin || /\.pdf$/i.test(url.pathname)) return;
   ev.respondWith((async () => {
     const cache = await caches.open(VERSION);
-    const red = fetch(req).then((resp) => {
+    const red = fetch(url.href, { cache: 'no-cache', credentials: 'same-origin' }).then((resp) => {
       if (resp && resp.ok && resp.type === 'basic') cache.put(req, resp.clone());
       return resp;
     });

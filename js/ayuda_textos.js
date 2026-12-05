@@ -12,7 +12,10 @@
 (function (global) {
   'use strict';
 
+  // Manual: la copia local (docs/, fuera de git) y la misma edición en la web del fabricante.
+  // Son el mismo fichero (14 413 671 bytes), así que los números de página coinciden.
   const PDF = '../docs/FSH_OperatingManual_en_FW3.60~1.pdf';
+  const PDF_WEB = 'https://scdn.rohde-schwarz.com/ur/pws/dl_downloads/dl_common_library/dl_manuals/dl_user_manual/FSH_OperatingManual_en_FW3.60~1.pdf';
 
   const SECCIONES = {
     '3.2.2': ['Confirming and Cancelling Entries', 21],
@@ -366,5 +369,5 @@
     texto: 'Elige una opción con la rueda o los cursores y confírmala con ENTER (o pulsa sobre ella). CANCEL lo cierra sin cambiar nada. [X] marca la opción activa.'
   };
 
-  global.FSH4AyudaTextos = { PDF, SECCIONES, MODOS, MENUS, SOFTKEYS, TECLAS, CAMPO, DESPLEGABLE };
+  global.FSH4AyudaTextos = { PDF, PDF_WEB, SECCIONES, MODOS, MENUS, SOFTKEYS, TECLAS, CAMPO, DESPLEGABLE };
 })(window);

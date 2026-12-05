@@ -10,7 +10,8 @@
   width: 390px;
   z-index: 50;
   transform: translateX(100%);
-  transition: transform 0.25s ease;
+  /* top y height siguen a la carcasa cuando se escala al abrir los paneles */
+  transition: transform 0.25s ease, top 0.25s ease, height 0.25s ease;
   font-family: "Segoe UI", Roboto, Arial, sans-serif;
   font-size: 12px;
   color: #dde3ea;
@@ -1148,3 +1149,23 @@
 .kit-load.conectado .gen-kit-led { background: #60a5fa; box-shadow: 0 0 6px #60a5fa; }
 .kit-thru.conectado .gen-kit-led { background: #fbbf24; box-shadow: 0 0 6px #fbbf24; }
 .kit-dut.conectado .gen-kit-led { background: #e2e8f0; box-shadow: 0 0 6px #e2e8f0; }
+
+/* Pantalla vertical: hoja inferior baja; se desplaza entera (frontal y pestaña) en lugar de
+   dejar fijo el frontal, que ya ocuparía toda la hoja */
+html.vertical .gen-body {
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 10px 12px calc(10px + env(safe-area-inset-bottom, 0px));
+  border-width: 4px;
+}
+
+html.vertical .gen-pagina {
+  flex: none;
+  overflow: visible;
+  scrollbar-gutter: auto;
+}
+
+html.vertical .gen-tornillo {
+  display: none;
+}

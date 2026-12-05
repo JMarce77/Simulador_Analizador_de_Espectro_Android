@@ -9,7 +9,8 @@
   box-sizing: border-box;
   z-index: 50;
   transform: translateX(-100%);
-  transition: transform 0.25s ease;
+  /* top y height siguen a la carcasa cuando se escala al abrir los paneles */
+  transition: transform 0.25s ease, top 0.25s ease, height 0.25s ease;
   font-family: "Segoe UI", Roboto, Arial, sans-serif;
   font-size: 12px;
   color: #1f2937;
@@ -113,7 +114,10 @@
 
 .ay-contenido {
   flex: 1;
+  min-height: 0;
   overflow-y: auto;
+  scrollbar-gutter: stable;       /* el ancho del texto no cambia al aparecer la barra */
+  overflow-anchor: none;
   padding-right: 4px;
   display: flex;
   flex-direction: column;
@@ -243,6 +247,339 @@ a.ay-ref:hover {
 
 .ay-nota a {
   color: #1559c4;
+}
+
+/* Bloque que acaba de cambiar: entra con un fundido corto en lugar de aparecer de golpe */
+.ay-nuevo {
+  animation: ay-aparecer 0.16s ease-out;
+}
+
+@keyframes ay-aparecer {
+  from { opacity: 0; transform: translateY(2px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* Franja fija al pie: la tecla del frontal bajo el ratón. Altura reservada para que el
+   contenido de encima no se mueva al cambiar de tecla. */
+.ay-raton {
+  flex: none;
+  box-sizing: border-box;
+  min-height: 64px;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 6px 9px;
+  border: 1px solid #ddd6fe;
+  border-left: 4px solid #8b5cf6;
+  border-radius: 6px;
+  background: #f5f3ff;
+  line-height: 1.35;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.ay-raton.vacia {
+  justify-content: center;
+  border-color: #e3e8ef;
+  border-left-color: #cbd5e1;
+  background: #f8fafc;
+  color: #64748b;
+  font-size: 11px;
+}
+
+.ay-raton .ay-ref {
+  align-self: flex-end;
+}
+
+/* En pantallas táctiles no hay ratón: la franja no aporta nada */
+@media (hover: none) {
+  .ay-raton { display: none; }
+}
+
+/* Itinerario de aprendizaje (pestaña Práctica) */
+.ay-itinerario {
+  border-left-color: #1559c4;
+  background: #f8fbff;
+}
+
+.ay-itinerario.superado {
+  border-left-color: #16a34a;
+}
+
+.ay-itin-cabecera {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 4px;
+}
+
+.ay-itin-titulo {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  line-height: 1.25;
+}
+
+.ay-itin-titulo b {
+  font-size: 13px;
+  color: #0a3a86;
+}
+
+.ay-itin-nivel {
+  font-size: 10.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: #64748b;
+}
+
+.ay-itin-cuenta {
+  flex: none;
+  font-size: 11px;
+  font-weight: 700;
+  color: #334155;
+}
+
+.ay-itinerario.superado .ay-itin-cuenta {
+  color: #15803d;
+}
+
+.ay-itin-nav {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 1px solid #c3ccd8;
+  border-radius: 5px;
+  background: #fff;
+  font-size: 15px;
+  line-height: 1;
+  color: #0a3a86;
+  cursor: pointer;
+}
+
+.ay-itin-nav:hover:not([disabled]) {
+  background: #eff6ff;
+}
+
+.ay-itin-nav[disabled] {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.ay-itin-lista {
+  list-style: none;
+  margin: 6px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.ay-itin-esc {
+  width: 100%;
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  padding: 4px 6px;
+  border: 1px solid #e3e8ef;
+  border-radius: 5px;
+  background: #fff;
+  font: inherit;
+  text-align: left;
+  color: #1f2937;
+  cursor: pointer;
+}
+
+.ay-itin-esc:hover {
+  border-color: #93b4e6;
+  background: #f5f9ff;
+}
+
+.ay-itin-lista li.actual .ay-itin-esc {
+  border-color: #f59e0b;
+  background: #fffbeb;
+  font-weight: 600;
+}
+
+.ay-itin-lista li.hecho .ay-check {
+  background: #16a34a;
+  border-color: #16a34a;
+}
+
+.ay-itin-lista li.actual .ay-check {
+  background: #f59e0b;
+  border-color: #f59e0b;
+}
+
+.ay-itin-lista li.hecho.actual .ay-check {
+  background: #16a34a;
+  border-color: #16a34a;
+}
+
+.ay-itin-pie {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  margin-top: 6px;
+  font-size: 10.5px;
+  color: #64748b;
+}
+
+.ay-enlace {
+  padding: 0;
+  border: none;
+  background: none;
+  font: inherit;
+  color: #1559c4;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.ay-itin-ok {
+  margin: 0;
+  padding: 5px 9px;
+  border-radius: 6px;
+  background: #dcfce7;
+  color: #14532d;
+  font-weight: 600;
+}
+
+/* Modos de práctica: guiado, con pistas y examen */
+.ay-modos {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.ay-modos-botones {
+  display: flex;
+  border: 1px solid #1559c4;
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.ay-modo-btn {
+  flex: 1;
+  padding: 5px 4px;
+  border: none;
+  border-left: 1px solid #c7d7f2;
+  background: #fff;
+  font: inherit;
+  font-weight: 600;
+  color: #0a3a86;
+  cursor: pointer;
+}
+
+.ay-modo-btn:first-child {
+  border-left: none;
+}
+
+.ay-modo-btn:hover {
+  background: #eff6ff;
+}
+
+.ay-modo-btn.activo {
+  background: #1559c4;
+  color: #fff;
+}
+
+.ay-pasos li.oculto {
+  border-style: dashed;
+  background: #f8fafc;
+  color: #64748b;
+}
+
+.ay-pasos li.oculto .ay-check {
+  border-style: dashed;
+  color: #94a3b8;
+}
+
+.ay-pasos li.fallo {
+  border-color: #fca5a5;
+  background: #fef2f2;
+}
+
+.ay-pasos li.fallo .ay-check {
+  background: #dc2626;
+  border-color: #dc2626;
+}
+
+.ay-pista-fila {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.ay-pista-fila .ay-btn {
+  flex: none;
+}
+
+.ay-btn.principal {
+  background: #1559c4;
+  color: #fff;
+}
+
+.ay-btn.principal:hover {
+  background: #0d4aa8;
+}
+
+.ay-btn[disabled] {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.ay-examen {
+  border-left-color: #7c3aed;
+  background: #faf5ff;
+}
+
+.ay-examen p {
+  margin: 4px 0 6px;
+}
+
+.ay-crono-fila {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  font-weight: 600;
+  color: #4c1d95;
+}
+
+.ay-crono {
+  font-family: Consolas, 'Courier New', monospace;
+  font-size: 20px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Mejor resultado de cada escenario en el itinerario */
+.ay-itin-nombre {
+  flex: 1;
+}
+
+.ay-itin-marca {
+  flex: none;
+  padding: 1px 5px;
+  border-radius: 8px;
+  font-size: 10px;
+  font-weight: 600;
+  background: #e2e8f0;
+  color: #334155;
+}
+
+.ay-itin-lista li.modo-pistas .ay-itin-marca {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.ay-itin-lista li.modo-examen .ay-itin-marca {
+  background: #ede9fe;
+  color: #5b21b6;
+}
+
+.ay-itin-lista li.modo-examen .ay-check,
+.ay-itin-lista li.hecho.actual.modo-examen .ay-check {
+  background: #7c3aed;
+  border-color: #7c3aed;
 }
 
 /* Práctica */
@@ -383,4 +720,75 @@ a.ay-ref:hover {
 @media (prefers-reduced-motion: reduce) {
   .ay-resaltada { animation: none; box-shadow: 0 0 0 3px #f59e0b; }
   .ay-panel { transition: none; }
+  .ay-nuevo { animation: none; }
+  .ay-raton { transition: none; }
 }
+
+/* Preguntas de comprobación (al terminar un escenario) */
+.ay-preguntas-cab { border-left-color: #0ea5e9; background: #f0f9ff; }
+
+.ay-pregunta .ay-preg-texto { margin: 0 0 6px; }
+
+.ay-pregunta.bien { border-left-color: #16a34a; }
+.ay-pregunta.mal { border-left-color: #dc2626; }
+
+.ay-preg-opciones {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.ay-preg-op {
+  text-align: left;
+  padding: 5px 8px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  background: #fff;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+.ay-preg-op:hover:not(:disabled) { border-color: #1559c4; background: #eff6ff; }
+.ay-preg-op:disabled { cursor: default; opacity: 0.75; }
+.ay-preg-op.correcta { opacity: 1; border-color: #16a34a; background: #dcfce7; color: #14532d; font-weight: 600; }
+.ay-preg-op.elegida { opacity: 1; border-color: #dc2626; background: #fee2e2; color: #7f1d1d; text-decoration: line-through; }
+
+.ay-preg-fila {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.ay-preg-num {
+  width: 8em;
+  padding: 4px 6px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  font: inherit;
+}
+
+.ay-preg-unidad { color: #475569; }
+
+.ay-preg-resultado {
+  margin-top: 6px;
+  padding: 5px 8px;
+  border-radius: 6px;
+}
+
+.ay-preg-resultado.bien { background: #dcfce7; color: #14532d; }
+.ay-preg-resultado.mal { background: #fee2e2; color: #7f1d1d; }
+
+.ay-itin-preg {
+  flex: none;
+  padding: 1px 5px;
+  border-radius: 8px;
+  font-size: 10px;
+  font-weight: 600;
+  background: #e0f2fe;
+  color: #075985;
+}
+
+.ay-itin-preg.todas { background: #0ea5e9; color: #fff; }
+
+.ay-preg-fila .ay-btn { flex: none; }

@@ -745,3 +745,108 @@ button.hw-btn:focus-visible,
 @media (prefers-reduced-motion: reduce) {
   .fsh4-unit { transition: none; }
 }
+
+/* ---------- Pantallas táctiles ---------- */
+/* Sin retardo ni zoom por doble toque al pulsar teclas seguidas; sin el destello gris del toque */
+button,
+.fsh4-unit [role="button"],
+.softkey-tab {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* La barra inferior solo existe en pantalla vertical (móvil o tableta) */
+.barra-movil {
+  display: none;
+}
+
+/* ---------- Pantalla vertical: móvil o tableta (clase "vertical" en <html>, la pone el ajuste de la carcasa) ---------- */
+html.vertical,
+html.vertical body {
+  overflow: hidden;
+}
+
+html.vertical body {
+  height: 100vh;
+  height: 100dvh;   /* sin contar las barras del navegador del móvil */
+  padding: 6px 4px 0;
+  align-items: flex-start;
+}
+
+/* La carcasa se escala desde su borde superior: queda arriba, con el hueco libre debajo */
+html.vertical .fsh4-unit {
+  transform-origin: top center;
+}
+
+/* En vertical no hay pestañas laterales: los paneles se abren desde la barra inferior */
+html.vertical .ay-tab,
+html.vertical .gen-tab {
+  display: none;
+}
+
+html.vertical .barra-movil {
+  display: flex;
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 40;
+  gap: 8px;
+  padding: 8px 10px calc(8px + env(safe-area-inset-bottom, 0px));
+  background: linear-gradient(180deg, rgba(238, 241, 245, 0), rgba(207, 213, 221, 0.95) 30%);
+}
+
+html.vertical.panel-abierto .barra-movil {
+  display: none;
+}
+
+.barra-movil button {
+  flex: 1;
+  min-height: 44px;
+  border-radius: 10px;
+  font: 700 13px Bahnschrift, 'DIN Alternate', 'Arial Narrow', sans-serif;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+  cursor: pointer;
+}
+
+.barra-movil [data-panel="ayuda"] {
+  color: #fff;
+  background: linear-gradient(180deg, #2a6fd8, #0d4aa8);
+  border: 1px solid #082d68;
+}
+
+.barra-movil [data-panel="generador"] {
+  color: #1f2933;
+  background: linear-gradient(180deg, #f1f4f7, #b9c1ca);
+  border: 1px solid #6b747e;
+}
+
+/* Paneles como hoja inferior: todo el ancho, debajo de la carcasa (top y height los pone el JS) */
+html.vertical .ay-panel,
+html.vertical .gen-panel {
+  left: 0;
+  right: 0;
+  width: 100%;
+  transform: translateY(110%);
+}
+
+html.vertical .ay-panel.abierto,
+html.vertical .gen-panel.abierto {
+  transform: translateY(0);
+}
+
+html.vertical .ay-body {
+  border-right: none;
+  border-top: 4px solid #0d4aa8;
+  border-radius: 14px 14px 0 0;
+  box-shadow: 0 -4px 14px rgba(0, 0, 0, 0.25);
+  padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+}
+
+/* Pantalla baja (móvil en horizontal): paneles más estrechos, para que se vea algo de la carcasa */
+html.pantalla-baja .ay-panel,
+html.pantalla-baja .gen-panel {
+  width: min(400px, 52vw);
+}

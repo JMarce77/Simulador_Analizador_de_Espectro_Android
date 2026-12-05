@@ -311,7 +311,13 @@
       <div class="bumper-hole"></div>
     </div>
   </main>
- <script src="js/utilidades.js"></script>
+
+  <!-- Pantalla vertical: acceso a los paneles (en pantalla ancha son las pestañas laterales) -->
+  <nav class="barra-movil" aria-label="Paneles">
+    <button type="button" data-panel="ayuda">Ayuda · Práctica</button>
+    <button type="button" data-panel="generador">Generador RF</button>
+  </nav>
+  <script src="js/utilidades.js"></script>
   <script src="js/transductores.js"></script>
   <script src="js/estado.js"></script>
   <script src="js/senal.js"></script>
@@ -321,6 +327,8 @@
   <script src="js/medidas.js"></script>
   <script src="js/modos.js"></script>
   <script src="js/generador.js"></script>
+  <script src="js/itinerario.js"></script>
+  <script src="js/preguntas.js"></script>
   <script src="js/persistencia.js"></script>
   <script src="js/audio.js"></script>
   <script src="js/demodulador.js"></script>
@@ -328,13 +336,30 @@
   <script src="js/ayuda.js"></script>
   <script>
     // Escala la carcasa para que quepa entera en la ventana sin scroll (nunca la agranda).
-    // Con el panel de Ayuda (izquierda) o el Generador (derecha) abiertos, la carcasa se reduce y
-    // se desplaza al hueco libre para que el panel no la tape (en tableta y portátil). Si con los
-    // dos abiertos no queda hueco, al abrir uno se cierra el otro; y si ni con uno cabe el equipo
-    // legible (móvil en vertical), el panel la cubre.
+    //
+    // Pantalla ancha (portátil, tableta): con el panel de Ayuda (izquierda) o el Generador
+    // (derecha) abiertos, la carcasa se reduce y se desplaza al hueco libre para que el panel no la
+    // tape. Si con los dos abiertos no queda hueco, al abrir uno se cierra el otro.
+    //
+    // Pantalla vertical: móvil o tableta (clase "vertical" en <html>): la carcasa ocupa el ancho,
+    // arriba; abajo hay una barra con los dos paneles, que se abren como hoja inferior bajo la
+    // carcasa (uno cada vez), para poder pulsar las teclas mientras se lee la guía. Si la hoja no
+    // tiene sitio, la carcasa se reduce lo justo para dejárselo.
+    //
+    // Pantalla baja (móvil en horizontal): los paneles ocupan todo el alto de la ventana.
     (function () {
       const ESCALA_MINIMA = 0.4;
-      const SEPARACION = 10;   // aire entre el panel (y su pestaña) y la carcasa
+      const SEPARACION = 10;     // aire entre el panel (y su pestaña) y la carcasa
+      const ANCHO_VERTICAL = 1024;   // pantalla vertical más estrecha que esto: hoja inferior
+      const ALTO_BAJO = 520;     // por debajo, los paneles laterales ocupan todo el alto
+      const HOJA_MINIMA = 0.42;  // parte del alto que necesita la hoja inferior (móvil)
+      const raiz = document.documentElement;
+
+      // Medidas de la ventana sin contar lo que se desborda (en el móvil, la ventana "de diseño"
+      // crece si algo se sale, y la carcasa sin escalar se sale)
+      const anchoVentana = () => raiz.clientWidth || window.innerWidth;
+      const altoVentana = () => raiz.clientHeight || window.innerHeight;
+      const esVertical = () => anchoVentana() < ANCHO_VERTICAL && altoVentana() > anchoVentana();
 
       // Ancho que ocupa un panel abierto, contando la pestaña que sobresale de su borde
       function anchoPanel(selector) {
@@ -344,28 +369,67 @@
         const extra = pestana ? Math.max(0, pestana.offsetWidth - 4) : 0;
         return p.offsetWidth + extra + SEPARACION;
       }
+      const panelAbierto = () => document.querySelector('.ay-panel.abierto, .gen-panel.abierto');
+
+      function aplicar(unidad, transform) {
+        if (unidad.style.transform !== transform) {
+          unidad.style.transform = transform;
+          window.dispatchEvent(new Event('fsh4-carcasa'));
+        }
+        if (window.FSH4Grafica) window.FSH4Grafica.renderizar();
+      }
+
+      // Pantalla vertical: carcasa arriba a todo lo ancho; debajo, la barra o la hoja abierta
+      function ajustarVertical(unidad, recienAbierto, cs) {
+        if (recienAbierto) {
+          document.querySelectorAll('.ay-panel.abierto, .gen-panel.abierto').forEach((p) => {
+            if (p !== recienAbierto) p.classList.remove('abierto');
+          });
+        }
+        const alto = altoVentana();
+        const barra = document.querySelector('.barra-movil');
+        const abajo = panelAbierto() ? Math.round(alto * HOJA_MINIMA) : (barra ? barra.offsetHeight : 0);
+        const anchoDisp = anchoVentana() - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+        const altoDisp = alto - parseFloat(cs.paddingTop) - abajo - 4;
+        const escala = Math.min(1, anchoDisp / unidad.offsetWidth, altoDisp / unidad.offsetHeight);
+        // El origen de la escala es el borde superior (transform-origin en carcasa.css). Sin hoja
+        // abierta, la carcasa se centra en el hueco que deja la barra
+        const altoFinal = unidad.offsetHeight * escala;
+        const bajar = panelAbierto() ? 0 : Math.max(0, Math.round((altoDisp - altoFinal) / 2));
+        geometria = { top: unidad.offsetTop + bajar, height: altoFinal };
+        const partes = [];
+        if (bajar) partes.push(`translateY(${bajar}px)`);
+        if (escala < 1) partes.push(`scale(${escala.toFixed(4)})`);
+        aplicar(unidad, partes.join(' '));
+      }
 
       // recienAbierto: panel que se acaba de abrir (para cerrar el otro si no caben los dos)
       function ajustarCarcasa(recienAbierto) {
         const unidad = document.getElementById('rs-fsh4-chassis');
         if (!unidad) return;
+        const vertical = esVertical();
+        raiz.classList.toggle('vertical', vertical);
+        raiz.classList.toggle('pantalla-baja', !vertical && altoVentana() < ALTO_BAJO);
         const cs = getComputedStyle(document.body);
+        if (vertical) { ajustarVertical(unidad, recienAbierto, cs); return; }
+
         const margen = 12; // orejetas del protector superior y sombras
+        const ancho = anchoVentana();
         const padIzq = parseFloat(cs.paddingLeft);
         const padDer = parseFloat(cs.paddingRight);
-        const altoDisp = window.innerHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - margen;
-        const escalaPara = (ancho) => Math.min(1, altoDisp / unidad.offsetHeight, ancho / unidad.offsetWidth);
+        const altoDisp = altoVentana() - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - margen;
+        const escalaPara = (a) => Math.min(1, altoDisp / unidad.offsetHeight, a / unidad.offsetWidth);
 
-        let escala = escalaPara(window.innerWidth - padIzq - padDer);
+        let escala = escalaPara(ancho - padIzq - padDer);
         let desplaz = 0;
         const izq = Math.max(padIzq, anchoPanel('.ay-panel'));
         const der = Math.max(padDer, anchoPanel('.gen-panel'));
         // Solo se mueve si el panel la taparía (en un monitor ancho cabe todo sin tocarla)
         const medioAncho = unidad.offsetWidth * escala / 2;
-        const centro = padIzq + (window.innerWidth - padIzq - padDer) / 2;
-        const tapada = centro - medioAncho < izq || centro + medioAncho > window.innerWidth - der;
+        const centro = padIzq + (ancho - padIzq - padDer) / 2;
+        const tapada = centro - medioAncho < izq || centro + medioAncho > ancho - der;
         if (tapada) {
-          const conPaneles = escalaPara(window.innerWidth - izq - der);
+          const conPaneles = escalaPara(ancho - izq - der);
           const otro = recienAbierto && document.querySelector(
             recienAbierto.classList.contains('ay-panel') ? '.gen-panel.abierto' : '.ay-panel.abierto');
           if (conPaneles < ESCALA_MINIMA && otro) {
@@ -380,9 +444,31 @@
         const partes = [];
         if (desplaz) partes.push(`translateX(${desplaz.toFixed(1)}px)`);
         if (escala < 1) partes.push(`scale(${escala.toFixed(4)})`);
-        unidad.style.transform = partes.join(' ');
-        if (window.FSH4Grafica) window.FSH4Grafica.renderizar();
+        // Medida final (la de después de la animación): los paneles toman de aquí su altura
+        const alto = unidad.offsetHeight * escala;
+        geometria = { top: unidad.offsetTop + (unidad.offsetHeight - alto) / 2, height: alto };
+        aplicar(unidad, partes.join(' '));
       }
+
+      // Zona que ocupa un panel abierto: junto a la carcasa y con su altura; en pantalla vertical,
+      // la hoja inferior bajo la carcasa; en pantalla baja, todo el alto
+      function zonaPanel() {
+        const alto = altoVentana();
+        if (raiz.classList.contains('vertical') && geometria) {
+          const top = Math.round(Math.min(geometria.top + geometria.height + 4, alto * (1 - HOJA_MINIMA)));
+          return { top, height: alto - top };
+        }
+        if (raiz.classList.contains('pantalla-baja') || !geometria) return { top: 0, height: alto };
+        return { top: Math.max(0, geometria.top), height: Math.min(alto, geometria.height) };
+      }
+
+      let geometria = null;
+      window.FSH4Carcasa = {
+        geometria: () => geometria,
+        zonaPanel,
+        vertical: () => raiz.classList.contains('vertical'),
+        ajustar: (recienAbierto) => ajustarCarcasa(recienAbierto)
+      };
       ajustarCarcasa();
       window.addEventListener('resize', () => ajustarCarcasa());
       window.addEventListener('load', () => ajustarCarcasa());
@@ -397,9 +483,17 @@
           if (ahora === abiertos) return;
           const recien = Array.from(paneles).find((p, i) => ahora[i] === '1' && abiertos[i] !== '1');
           abiertos = ahora;
+          raiz.classList.toggle('panel-abierto', ahora.indexOf('1') >= 0);
           ajustarCarcasa(recien);
         });
         paneles.forEach((p) => observador.observe(p, { attributes: true, attributeFilter: ['class'] }));
+        // Barra inferior (pantalla vertical): abre cada panel con su pestaña, que ahí no se ve
+        document.querySelectorAll('.barra-movil [data-panel]').forEach((b) => {
+          b.addEventListener('click', () => {
+            const tab = document.querySelector(b.dataset.panel === 'ayuda' ? '.ay-tab' : '.gen-tab');
+            if (tab) tab.click();
+          });
+        });
       }
       if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', vigilarPaneles);
       else vigilarPaneles();

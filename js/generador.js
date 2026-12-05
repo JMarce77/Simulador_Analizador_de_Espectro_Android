@@ -529,6 +529,8 @@
     const Me = global.FSH4Menus;
     if (!E || !Mo || !Me || !sug) return 'Analizador no disponible';
     if (E.obtener().encendido === false) return 'Enciende el analizador (tecla POWER)';
+    // El itinerario de aprendizaje no cuenta un escenario configurado por el simulador
+    if (global.dispatchEvent) global.dispatchEvent(new Event('fsh4-sugerencia-aplicada'));
     const modo = sug.modo || 'SPECTRUM';
     // Se quita el kit de calibracion: el DUT o el cable del escenario vuelve al puerto
     if (S().conexionCal().estandar) S().fijarConexionCal({ estandar: '' });
@@ -1006,13 +1008,21 @@
   const fmtMhz = global.FSH4Util.frecuenciaEnMhz;
 
   // El panel tiene la altura del analizador y se alinea con el: se recalcula al abrirlo
-  // y al cambiar el tamaño de la ventana (la carcasa se escala para caber en ella).
+  // y al cambiar el tamaño de la ventana (la carcasa se escala para caber en ella). Se usa la
+  // medida final de la carcasa (FSH4Carcasa): se anima al abrir y cerrar los paneles.
   function ajustarAlAnalizador() {
     if (!panel) return;
+    // Zona del panel según la pantalla: junto a la carcasa, hoja inferior (móvil) o todo el alto
+    const C = global.FSH4Carcasa;
+    if (C && C.zonaPanel) {
+      const z = C.zonaPanel();
+      panel.style.top = `${z.top}px`;
+      panel.style.height = `${z.height}px`;
+      return;
+    }
     const carcasa = document.getElementById('rs-fsh4-chassis');
-    if (!carcasa) return;
-    const r = carcasa.getBoundingClientRect();
-    if (r.height < 100) return;
+    const r = carcasa && carcasa.getBoundingClientRect();
+    if (!r || r.height < 100) return;
     panel.style.top = `${Math.max(0, r.top)}px`;
     panel.style.height = `${Math.min(window.innerHeight, r.height)}px`;
   }
@@ -1041,6 +1051,7 @@
     // Despues del ajuste de escala de la carcasa (registrado antes en la pagina)
     global.addEventListener('resize', ajustarAlAnalizador);
     global.addEventListener('load', ajustarAlAnalizador);
+    global.addEventListener('fsh4-carcasa', ajustarAlAnalizador);
     global.setInterval(vigilarGuia, 400);
   }
 
@@ -1056,6 +1067,7 @@
     // Al volver a pintar se conserva el scroll de la pestaña abierta (si no, salta arriba)
     const paginaPrevia = cuerpo.querySelector('.gen-pagina.activa');
     const scrollPrevio = paginaPrevia ? { clave: paginaPrevia.dataset.pagina, top: paginaPrevia.scrollTop } : null;
+    const scrollCuerpo = cuerpo.scrollTop;   // en el móvil se desplaza toda la hoja, no la pestaña
     cuerpo.innerHTML = '';
     const id = S().idEscenario();
     const entrada = entradaCatalogo(id);
@@ -1234,6 +1246,7 @@
       el('span', { class: 'gen-conector' }, [el('i', { class: 'gen-conector-n' }), el('span', { text: 'RF OUT 50 Ω' })])
     ]));
     if (scrollPrevio && scrollPrevio.clave === pestanaActiva && paginas[pestanaActiva]) paginas[pestanaActiva].scrollTop = scrollPrevio.top;
+    if (scrollCuerpo) cuerpo.scrollTop = scrollCuerpo;
     actualizarGuia();
     pintarLectura();
   }
