@@ -4,7 +4,7 @@
   'use strict';
 
   // Version del simulador: la misma que "version" en package.json (lo comprueba tests\ejecutar.ps1)
-  const VERSION = '1.4.3';
+  const VERSION = '1.5.0';
 
   // ---------- Generales ----------
   function acotar(v, min, max) { return Math.max(min, Math.min(max, v)); }

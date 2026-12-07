@@ -402,9 +402,14 @@
 
   function escenarioEfectivo(esc, t) {
     const e = esc || escenario();
-    if (!salidaRf || entradaOcupada()) return Object.assign({}, e, { emisores: [] });
+    if (entradaOcupada()) return Object.assign({}, e, { emisores: [] });
+    // Generador externo del bus virtual (rf_externo.js): sus portadoras se suman en RF IN, como
+    // con un combinador; no pasan por la cadena del SG-8 (Yagi, BPF) ni dependen de su RF ON/OFF
+    const externos = global.FSH4RfExterno ? global.FSH4RfExterno.emisores() : [];
+    if (!salidaRf) return Object.assign({}, e, { emisores: externos });
     const variados = variarEmisores(e, t);
     const finales = conCadenaRx(conArmonicos(conModulacionFm(conModulacionAm(variados))));
+    if (externos.length) return Object.assign({}, e, { emisores: finales.concat(externos) });
     return finales === e.emisores ? e : Object.assign({}, e, { emisores: finales });
   }
 

@@ -850,3 +850,28 @@ html.pantalla-baja .ay-panel,
 html.pantalla-baja .gen-panel {
   width: min(400px, 52vw);
 }
+
+/* Bus virtual RF (rf_externo.js): estado del generador externo conectado a RF IN */
+.rf-externo {
+  position: fixed;
+  top: calc(8px + env(safe-area-inset-top, 0px));
+  right: 12px;
+  z-index: 9999;
+  padding: 4px 10px;
+  border-radius: 4px;
+  border: 1px solid #334155;
+  background: #1e293b;
+  color: #94a3b8;
+  font: 700 11px/1.3 ui-monospace, Consolas, monospace;
+  pointer-events: none;
+}
+
+.rf-externo.emite {
+  border-color: #10b981;
+  background: #064e3b;
+  color: #34d399;
+}
+
+.rf-externo[hidden] {
+  display: none;
+}

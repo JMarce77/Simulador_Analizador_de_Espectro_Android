@@ -10,7 +10,7 @@
  * podría devolver su copia HTTP antigua y la app tardaría en ver la versión publicada. */
 'use strict';
 
-const VERSION = 'fsh4-v4';
+const VERSION = 'fsh4-v5';
 const TIEMPO_RED_MS = 4000;
 const FICHEROS = [
   './',
@@ -25,6 +25,7 @@ const FICHEROS = [
   './js/transductores.js',
   './js/estado.js',
   './js/senal.js',
+  './js/rf_externo.js',
   './js/grafica.js',
   './js/controles.js',
   './js/menus.js',
